@@ -1,0 +1,155 @@
+﻿<% layout('/layouts/boilerplate.ejs') -%>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/tours-2026.css?v=20260815preline">
+<link rel="stylesheet" href="/public/css/advertisement-2026.css?v=20260810step10">
+
+<%
+  var pcTours = (typeof pageContent !== "undefined" && pageContent && pageContent.tours) ? pageContent.tours : {};
+  var heroTours = pcTours.hero || {};
+%>
+
+<div class="sy-tours">
+
+  <section class="sy-tours__hero">
+    <div class="sy-tours__hero-bg" aria-hidden="true"<% if (heroTours.backgroundImage) { %> style="background-image:linear-gradient(90deg,rgba(8,22,45,.88),rgba(8,22,45,.5)),url('<%= heroTours.backgroundImage %>');"<% } %>></div>
+    <div class="sy-tours__hero-inner">
+      <nav class="sy-tours__crumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <span>Tour Packages</span>
+      </nav>
+      <h1><%= heroTours.title || "Tour Packages" %><% if (heroTours.titleAccent) { %> <span><%= heroTours.titleAccent %></span><% } %></h1>
+      <p><%= heroTours.subtitle || '' %></p>
+    </div>
+  </section>
+
+  <%- include("../partials/advertisement.ejs", { position: "tour_listing" }) %>
+
+  <div class="sy-tours__shell">
+
+    <div class="sy-tours__toolbar">
+      <div class="sy-tours__count">
+        Showing <span id="tourCount"><%= tours.length %></span> packages
+      </div>
+      <div class="sy-tours__sort travel-filter-buttons">
+        <button type="button" class="travel-active-btn">All</button>
+        <button type="button">New</button>
+        <button type="button">Best Rated</button>
+        <button type="button">Trend</button>
+      </div>
+    </div>
+
+    <button type="button" class="sy-mobile-filter-btn" id="toggleFilters">
+      <i class="fa-solid fa-sliders"></i> Filters
+    </button>
+
+    <div class="sy-tours__layout">
+
+      <aside class="sy-tours__sidebar" id="tourSidebar">
+
+        <form id="filterForm" onsubmit="return false;">
+
+          <div class="sy-filter-card">
+            <h3>Search Title</h3>
+            <input type="text" id="search" name="search" placeholder="Search by title" value="<%= search || '' %>">
+          </div>
+
+          <div class="sy-filter-card">
+            <h4>Days / Nights</h4>
+            <select name="days">
+              <option value="" <%= !days ? "selected" : "" %>>All Packages</option>
+              <option value="3" <%= days=="3" ? "selected" : "" %>>3D / 2N</option>
+              <option value="4" <%= days=="4" ? "selected" : "" %>>4D / 3N</option>
+              <option value="5" <%= days=="5" ? "selected" : "" %>>5D / 4N</option>
+              <option value="6" <%= days=="6" ? "selected" : "" %>>6D / 5N</option>
+              <option value="7" <%= days=="7" ? "selected" : "" %>>7D / 6N</option>
+              <option value="8" <%= days=="8" ? "selected" : "" %>>8D / 7N</option>
+              <option value="9" <%= days=="9" ? "selected" : "" %>>9D / 8N</option>
+              <option value="10" <%= days=="10" ? "selected" : "" %>>10D / 9N</option>
+            </select>
+          </div>
+
+          <div class="sy-filter-card">
+            <h3>Price Range</h3>
+            <input class="travel-range" type="range" id="price" name="maxPrice" min="10" max="25000" step="100" value="<%= maxPrice || 25000 %>">
+            <div class="sy-range-values">
+              <span>?10</span>
+              <span id="priceValue">?<%= maxPrice || 25000 %></span>
+            </div>
+          </div>
+
+          <div class="sy-filter-card">
+            <h3>Rating</h3>
+            <div class="sy-rating-list travel-rating-list">
+              <label class="travel-rating-item"><input type="checkbox"><span class="travel-stars">?????</span></label>
+              <label class="travel-rating-item"><input type="checkbox"><span class="travel-stars">????</span></label>
+              <label class="travel-rating-item"><input type="checkbox"><span class="travel-stars">???</span></label>
+              <label class="travel-rating-item"><input type="checkbox"><span class="travel-stars">??</span></label>
+            </div>
+          </div>
+
+          <div class="sy-filter-card">
+            <h3>Domestic</h3>
+            <div class="sy-cat-list travel-category-list">
+              <% locations.forEach(location => { %>
+                <% if (location.type === "Domestic") { %>
+                  <label>
+                    <input type="checkbox" name="location" value="<%= location.id %>">
+                    <%= location.name %>
+                  </label>
+                <% } %>
+              <% }) %>
+            </div>
+          </div>
+
+          <div class="sy-filter-card">
+            <h3>International</h3>
+            <div class="sy-cat-list travel-category-list">
+              <% locations.forEach(location => { %>
+                <% if (location.type === "International") { %>
+                  <label>
+                    <input type="checkbox" name="location" value="<%= location.id %>">
+                    <%= location.name %>
+                  </label>
+                <% } %>
+              <% }) %>
+            </div>
+          </div>
+
+        </form>
+      </aside>
+
+      <section class="sy-tours__packages">
+        <div class="sy-tours__grid travel-package-grid" id="tourContainer">
+          <%- include("../partials/tourCards", { tours }) %>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <section class="sy-tours-cta">
+    <h2>Need help choosing a package?</h2>
+    <p>Our travel experts will craft the right itinerary for your dates and budget.</p>
+    <div class="sy-tours-cta__actions">
+      <a href="/contact" class="primary">Talk to Expert</a>
+      <% if (typeof site !== "undefined" && site && site.whatsappUrl) { %>
+        <a href="<%= site.whatsappUrl %>?text=<%= encodeURIComponent('Hello ' + (site.siteName || 'Swayogi Travels') + ', I want package help.') %>" class="ghost" target="_blank" rel="noopener noreferrer">WhatsApp Us</a>
+      <% } %>
+    </div>
+  </section>
+
+  <% if (typeof site !== "undefined" && site && site.whatsappUrl) { %>
+  <a href="<%= site.whatsappUrl %>?text=<%= encodeURIComponent('Hello ' + (site.siteName || 'Swayogi Travels') + ', I want to know about your tour packages.') %>"
+     class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
+    <i class="fab fa-whatsapp"></i>
+    <span class="tooltip">Chat with us</span>
+  </a>
+  <% } %>
+
+</div>
+
+<script src="/js/tours-2026.js"></script>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= blog ? "Edit Blog" : "Add Blog" %></title>
+<!-- SWAYOGI ADMIN 2026 THEME -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link rel="stylesheet" href="/public/css/admin-2026.css?v=20260810step10">
+</head>
+<body>
+<div class="admin-container">
+  <%- include("../includes/admin-sidebar.ejs", { adminPage: "blog" }) %>
+  <div class="main">
+    <%- include("../includes/admin-topbar.ejs", { topbarTitle: blog ? "Edit Post" : "Add Post" }) %>
+    <div class="content settings-page">
+      <div class="settings-hero">
+        <div>
+          <p class="eyebrow">Admin Â· Blog</p>
+          <h1><%= blog ? "Edit Blog Post" : "Create Blog Post" %></h1>
+        </div>
+        <a href="/admin/blog" style="color:#0b1f3a;font-weight:600;">← Back</a>
+      </div>
+
+      <form class="settings-card" method="POST"
+            action="<%= blog ? ('/admin/blog/edit/' + blog.id) : '/admin/blog/add' %>"
+            enctype="multipart/form-data"
+            style="display:grid;gap:14px;">
+        <label class="field">
+          <span>Title</span>
+          <input type="text" name="title" required value="<%= blog ? blog.title : '' %>">
+        </label>
+        <label class="field">
+          <span>Slug (optional)</span>
+          <input type="text" name="slug" placeholder="auto-from-title" value="<%= blog ? blog.slug : '' %>">
+        </label>
+        <label class="field">
+          <span>Category</span>
+          <input type="text" name="category" value="<%= blog ? (blog.category || 'Travel') : 'Travel' %>">
+        </label>
+        <label class="field">
+          <span>Excerpt</span>
+          <textarea name="excerpt" rows="3"><%= blog ? (blog.excerpt || '') : '' %></textarea>
+        </label>
+        <label class="field">
+          <span>Content</span>
+          <textarea name="content" rows="12" required><%= blog ? (blog.content || '') : '' %></textarea>
+        </label>
+        <label class="field">
+          <span>Cover Image</span>
+          <input type="file" name="blogImage" accept="image/*">
+          <% if (blog && blog.image) { %>
+            <small>Current: <%= blog.image %></small>
+          <% } %>
+        </label>
+        <label class="field">
+          <span>Status</span>
+          <select name="status">
+            <option value="published" <%= !blog || blog.status !== 'draft' ? 'selected' : '' %>>Published</option>
+            <option value="draft" <%= blog && blog.status === 'draft' ? 'selected' : '' %>>Draft</option>
+          </select>
+        </label>
+        <button type="submit" style="background:#0b1f3a;color:#fff;border:0;padding:12px 18px;border-radius:10px;font-weight:700;cursor:pointer;">
+          <%= blog ? "Update Post" : "Publish Post" %>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+  const sidebar = document.getElementById("sidebar");
+  const menuToggle = document.getElementById("menuToggle");
+  const closeSidebar = document.getElementById("closeSidebar");
+  if (menuToggle) menuToggle.onclick = () => sidebar.classList.add("active");
+  if (closeSidebar) closeSidebar.onclick = () => sidebar.classList.remove("active");
+</script>
+</body>
+</html>

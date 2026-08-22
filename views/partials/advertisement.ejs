@@ -1,0 +1,33 @@
+<%
+  var adPos = typeof position !== "undefined" ? String(position) : "";
+  var map = (typeof adsByPosition !== "undefined" && adsByPosition) ? adsByPosition : {};
+  var adsList = adPos && map[adPos] ? map[adPos] : [];
+%>
+<% if (adsList && adsList.length) { %>
+  <section class="public-advertisement" data-ad-position="<%= adPos %>" aria-label="Advertisement">
+    <div class="public-advertisement__inner">
+      <% adsList.forEach(function (ad) {
+        var alt = (ad && ad.title) ? String(ad.title) : "Advertisement";
+        var src = (ad && ad.image) ? ("/uploads/" + ad.image) : "";
+        var href = (ad && ad.link_url) ? String(ad.link_url) : "";
+        var external = /^https?:\/\//i.test(href);
+        if (!src) return;
+      %>
+        <div class="public-advertisement__item">
+          <% if (href) { %>
+            <a class="public-advertisement__link"
+               href="<%= href %>"
+               <% if (external) { %>target="_blank" rel="noopener noreferrer"<% } %>
+               aria-label="<%= alt %>">
+              <img class="public-advertisement__img" src="<%= src %>" alt="<%= alt %>" loading="lazy"
+                   onerror="this.closest('.public-advertisement__item').style.display='none';">
+            </a>
+          <% } else { %>
+            <img class="public-advertisement__img" src="<%= src %>" alt="<%= alt %>" loading="lazy"
+                 onerror="this.closest('.public-advertisement__item').style.display='none';">
+          <% } %>
+        </div>
+      <% }) %>
+    </div>
+  </section>
+<% } %>

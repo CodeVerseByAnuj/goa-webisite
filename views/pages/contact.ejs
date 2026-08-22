@@ -1,0 +1,208 @@
+﻿<% layout('/layouts/boilerplate.ejs') -%>
+<link rel="stylesheet" href="/css/contact-blog-2026.css?v=20260815preline">
+
+<%
+  // admin-editable content (Admin → Page Content → Contact Us)
+  var pcCt = (typeof pageContent !== "undefined" && pageContent && pageContent.contact) ? pageContent.contact : {};
+  var heroCt = pcCt.hero || {};
+  var uspCt = pcCt.usp || [];
+%>
+
+<div class="ct-page">
+  <section class="ct-hero">
+    <div class="ct-hero__bg" aria-hidden="true"<% if (heroCt.backgroundImage) { %> style="background-image:linear-gradient(180deg,rgba(8,22,45,.35),rgba(8,22,45,.88)),url('<%= heroCt.backgroundImage %>');"<% } %>></div>
+    <div class="ct-wrap">
+      <p class="ct-hero__eyebrow"><%= heroCt.eyebrow %></p>
+      <h1><%= heroCt.title %> <% if (heroCt.titleAccent) { %><span><%= heroCt.titleAccent %></span><% } %></h1>
+      <p><%= heroCt.subtitle || '' %></p>
+    </div>
+  </section>
+
+  <section class="ct-trust">
+    <div class="ct-wrap">
+      <div class="ct-trust__row">
+        <% uspCt.forEach(function (u) { %>
+          <div><i class="fa-solid <%= u.icon %>"></i><span><%= u.label %></span></div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="ct-section">
+    <div class="ct-wrap ct-grid">
+      <div class="ct-card">
+        <h2><i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i> Send Us a Message</h2>
+        <p>Share your travel plans and our team will get back quickly.</p>
+        <form class="ct-form" id="contactForm">
+          <div class="row">
+            <label class="ct-field">
+              <span class="ct-field__icon" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
+              <input type="text" name="name" placeholder="Full Name" required>
+            </label>
+            <label class="ct-field">
+              <span class="ct-field__icon" aria-hidden="true"><i class="fa-solid fa-phone"></i></span>
+              <input type="tel" name="mobile" placeholder="Phone Number" required>
+            </label>
+          </div>
+          <label class="ct-field">
+            <span class="ct-field__icon" aria-hidden="true"><i class="fa-solid fa-envelope"></i></span>
+            <input type="email" name="email" placeholder="Email Address">
+          </label>
+          <div class="row">
+            <label class="ct-field">
+              <span class="ct-field__icon" aria-hidden="true"><i class="fa-solid fa-suitcase-rolling"></i></span>
+              <select name="travelType">
+                <option value="">Travel Type</option>
+                <option>Domestic</option>
+                <option>International</option>
+                <option>Honeymoon</option>
+                <option>Visa</option>
+                <option>Hotels / Flights</option>
+              </select>
+            </label>
+            <label class="ct-field">
+              <span class="ct-field__icon" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></span>
+              <input type="text" name="destination" placeholder="Destination">
+            </label>
+          </div>
+          <label class="ct-field">
+            <span class="ct-field__icon" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span>
+            <input type="text" name="travelDate" placeholder="Preferred Travel Date">
+          </label>
+          <label class="ct-field ct-field--area">
+            <span class="ct-field__icon" aria-hidden="true"><i class="fa-solid fa-message"></i></span>
+            <textarea name="message" placeholder="Tell us about your trip..."></textarea>
+          </label>
+          <button type="submit" class="ct-submit"><i class="fa-solid fa-paper-plane"></i> Send Message</button>
+          <div class="ct-msg" id="contactMsg"></div>
+        </form>
+      </div>
+
+      <div>
+        <div class="ct-card ct-touch">
+          <h2>Get in Touch</h2>
+          <% var cs = (typeof site !== "undefined" && site) ? site : {}; %>
+          <% if (cs.phoneTel && cs.phoneDisplay) { %>
+          <div class="ct-touch-item">
+            <div class="ico"><i class="fa-solid fa-phone"></i></div>
+            <div>
+              <h4>Call Us</h4>
+              <a href="tel:<%= cs.phoneTel %>"><%= cs.phoneDisplay %></a>
+            </div>
+          </div>
+          <% } %>
+          <% if (cs.whatsappUrl) { %>
+          <div class="ct-touch-item">
+            <div class="ico"><i class="fa-brands fa-whatsapp"></i></div>
+            <div>
+              <h4>WhatsApp Us</h4>
+              <a href="<%= cs.whatsappUrl %>" target="_blank" rel="noopener noreferrer">Chat Instantly</a>
+            </div>
+          </div>
+          <% } %>
+          <% if (cs.mailto && cs.email) { %>
+          <div class="ct-touch-item">
+            <div class="ico"><i class="fa-regular fa-envelope"></i></div>
+            <div>
+              <h4>Email Us</h4>
+              <a href="<%= cs.mailto %>"><%= cs.email %></a>
+            </div>
+          </div>
+          <% } %>
+          <% if (cs.address) { %>
+          <div class="ct-touch-item">
+            <div class="ico"><i class="fa-solid fa-location-dot"></i></div>
+            <div>
+              <h4>Visit Us</h4>
+              <p><%= cs.address %></p>
+            </div>
+          </div>
+          <% } %>
+        </div>
+
+        <div class="ct-callout">
+          <h3>Need help right now?</h3>
+          <p>Speak with a travel expert for free consultation.</p>
+          <% if (cs.phoneTel) { %>
+            <a href="tel:<%= cs.phoneTel %>" class="sy-btn sy-btn--gold">Call Now</a>
+          <% } else if (cs.whatsappUrl) { %>
+            <a href="<%= cs.whatsappUrl %>" class="sy-btn sy-btn--gold" target="_blank" rel="noopener noreferrer">WhatsApp Us</a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ct-stats">
+    <div class="ct-wrap ct-stats__row">
+      <div><strong>10+</strong><span>Years Experience</span></div>
+      <div><strong>25,000+</strong><span>Happy Travellers</span></div>
+      <div><strong>1000+</strong><span>Tour Packages</span></div>
+      <div><strong>4.9/5</strong><span>Google Rating</span></div>
+    </div>
+  </section>
+
+  <section class="ct-section">
+    <div class="ct-wrap ct-map-grid">
+      <div class="ct-map">
+        <iframe src="https://www.google.com/maps?q=Swayogi+Travels+Kakrola+Delhi&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+      <div class="ct-card">
+        <h2>Our Office</h2>
+        <p class="bl-sub"><%= (cs.siteName || "Swayogi Travels") %><br><%- String(cs.address || "").replace(/\n/g, "<br>") %></p>
+        <% if (cs.officeHours) { %>
+          <p class="bl-sub"><%- String(cs.officeHours).replace(/\n/g, "<br>") %></p>
+        <% } %>
+        <a class="sy-btn sy-btn--navy" href="https://www.google.com/maps/place/Swayogi+Travels/@28.6230719,77.0277157,17z" target="_blank" rel="noopener noreferrer" style="color:#fff !important;background:#0b1f3a !important;">Get Directions</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="ct-section" style="padding-top:0;">
+    <div class="ct-wrap">
+      <h2 style="font-family:Poppins,Segoe UI,sans-serif;font-weight:700;color:#0b1f3a;margin-bottom:18px;">Frequently Asked Questions</h2>
+      <div class="ct-faq">
+        <details open><summary>How soon will you reply?</summary><p>We usually respond within a few working hours on WhatsApp or phone.</p></details>
+        <details><summary>Can you customize packages?</summary><p>Yes — hotels, sightseeing and dates can be tailored to your budget.</p></details>
+        <details><summary>Do you help with visas?</summary><p>Yes, visa assistance is available for popular international destinations.</p></details>
+        <details><summary>Is consultation free?</summary><p>Yes, trip planning consultation with our experts is free.</p></details>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+document.getElementById("contactForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  var form = e.target;
+  var msg = document.getElementById("contactMsg");
+  var data = {
+    name: form.name.value,
+    mobile: form.mobile.value,
+    email: form.email.value,
+    destination: form.destination.value,
+    tourName: (form.travelType.value || "") + (form.destination.value ? (" Â· " + form.destination.value) : ""),
+    message: [form.travelDate.value ? ("Date: " + form.travelDate.value) : "", form.message.value].filter(Boolean).join("\n"),
+    source: "contact"
+  };
+  try {
+    var res = await fetch("/api/callback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    var json = await res.json();
+    if (json.success) {
+      msg.className = "ct-msg ok";
+      msg.textContent = "Thank you! Our travel expert will contact you soon.";
+      form.reset();
+    } else {
+      msg.className = "ct-msg err";
+      msg.textContent = json.message || "Could not send. Please try again.";
+    }
+  } catch (err) {
+    msg.className = "ct-msg err";
+    msg.textContent = "Network error. Please WhatsApp or call us.";
+  }
+});
+</script>

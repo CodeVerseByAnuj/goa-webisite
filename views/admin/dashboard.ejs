@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include("../includes/admin-head.ejs", { pageTitle: "Dashboard · Swayogi Admin" }) %>
+  <style>
+    #dashTrend, #dashTrend .ad-card, #dashTrend .pcx-chart {
+      display: grid !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      min-height: 120px !important;
+    }
+    #dashTrend .pcx-chart {
+      display: flex !important;
+      min-height: 220px !important;
+      height: 220px !important;
+    }
+  </style>
+</head>
+<body>
+<%
+  var s = (typeof stats !== "undefined" && stats) ? stats : {};
+  var ms = (typeof months !== "undefined" && months) ? months : [];
+  var top = (typeof topTours !== "undefined" && topTours) ? topTours : [];
+  var lStatus = (typeof leadStatus !== "undefined" && leadStatus) ? leadStatus : [];
+  var leads = (typeof recentLeads !== "undefined" && recentLeads) ? recentLeads : [];
+  var books = (typeof recentBookings !== "undefined" && recentBookings) ? recentBookings : [];
+  var seoList = (typeof seoHealth !== "undefined" && seoHealth) ? seoHealth : [];
+  var seoOk = (typeof seoReady !== "undefined") ? seoReady : 0;
+  var uiMode = (typeof tourUi !== "undefined" && tourUi === "new") ? "new" : "old";
+
+  function n(v) { return Number(v || 0).toLocaleString("en-IN"); }
+
+  function money(v) {
+    var x = Number(v || 0);
+    if (x >= 10000000) return "₹" + (x / 10000000).toFixed(2) + " Cr";
+    if (x >= 100000) return "₹" + (x / 100000).toFixed(2) + " L";
+    if (x >= 1000) return "₹" + (x / 1000).toFixed(1) + "K";
+    return "₹" + x.toLocaleString("en-IN");
+  }
+
+  function shortDate(d) {
+    if (!d) return "—";
+    return new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  }
+
+  // scale for the bar chart (pixel heights — % heights collapse when parent CSS breaks)
+  var maxRevenue = 0, maxCount = 0;
+  ms.forEach(function (m) {
+    if (Number(m.revenue) > maxRevenue) maxRevenue = Number(m.revenue);
+    if (Number(m.bookings) > maxCount) maxCount = Number(m.bookings);
+    if (Number(m.leads) > maxCount) maxCount = Number(m.leads);
+  });
+  function barPx(val, max) {
+    var full = 180;
+    if (!max) return 6;
+    var p = Math.round((Number(val || 0) / max) * full);
+    if (Number(val) > 0 && p < 10) p = 10;
+    if (!Number(val)) p = 6;
+    return p;
+  }
+
+  var topMax = 0;
+  top.forEach(function (t) { if (Number(t.bookings) > topMax) topMax = Number(t.bookings); });
+
+  var leadTotal = 0;
+  lStatus.forEach(function (l) { leadTotal += Number(l.total || 0); });
+
+  var paidShare = Number(s.bookings) > 0
+    ? Math.round((Number(s.bookingsPaid) / Number(s.bookings)) * 100) : 0;
+%>
+<div class="admin-container">
+
+  <%- include("../includes/admin-sidebar.ejs", { adminPage: "dashboard" }) %>
+
+  <div class="main">
+
+    <%- include("../includes/admin-topbar.ejs", { topbarTitle: "Website Control Center" }) %>
+
+    <div class="content">
+
+      <!-- ============ HERO ============ -->
+      <div class="ad-hero">
+        <div>
+          <p class="eyebrow">Swayogi Travels · Admin</p>
+          <h1>Business Overview</h1>
+          <p>Manage packages, banners, SEO, leads and bookings from one place.</p>
+        </div>
+        <div class="ad-hero__side">
+          <span class="ad-pill <%= uiMode === 'new' ? 'ad-pill--ok' : '' %>">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            Live UI: <strong><%= uiMode === 'new' ? 'NEW 2026' : 'OLD CLASSIC' %></strong>
+          </span>
+          <a class="ad-btn" href="/admin/page-content"><i class="fa-solid fa-pen-to-square"></i> Edit Page Content</a>
+        </div>
+      </div>
+
+      <!-- ============ KPI STRIP ============ -->
+      <div class="ad-kpi">
+        <div class="ad-kpi__item">
+          <div class="ad-kpi__top">
+            <span class="ad-kpi__ico ad-kpi__ico--gold"><i class="fa-solid fa-indian-rupee-sign"></i></span>
+            <span class="ad-chip"><%= money(s.revenue30) %> · 30d</span>
+          </div>
+          <h3><%= money(s.revenuePaid) %></h3>
+          <p>Confirmed Revenue</p>
+          <small><i class="fa-solid fa-hourglass-half"></i> <%= money(s.revenuePending) %> pending</small>
+        </div>
+
+        <div class="ad-kpi__item">
+          <div class="ad-kpi__top">
+            <span class="ad-kpi__ico ad-kpi__ico--navy"><i class="fa-solid fa-receipt"></i></span>
+            <span class="ad-chip"><%= n(s.bookingsToday) %> today</span>
+          </div>
+          <h3><%= n(s.bookings) %></h3>
+          <p>Total Bookings</p>
+          <small><i class="fa-solid fa-circle-check"></i> <%= n(s.bookingsPaid) %> paid · <%= n(s.bookingsPending) %> pending</small>
+        </div>
+
+        <div class="ad-kpi__item">
+          <div class="ad-kpi__top">
+            <span class="ad-kpi__ico ad-kpi__ico--green"><i class="fa-solid fa-phone-volume"></i></span>
+            <span class="ad-chip"><%= n(s.leads7) %> · 7d</span>
+          </div>
+          <h3><%= n(s.leads) %></h3>
+          <p>Callback Leads</p>
+          <small><i class="fa-solid fa-bell"></i> <%= n(s.leadsNew) %> new to call back</small>
+        </div>
+
+        <div class="ad-kpi__item">
+          <div class="ad-kpi__top">
+            <span class="ad-kpi__ico ad-kpi__ico--blush"><i class="fa-solid fa-chart-line"></i></span>
+            <span class="ad-chip"><%= n(s.travellers) %> pax</span>
+          </div>
+          <h3><%= n(s.conversion) %>%</h3>
+          <p>Lead → Booking</p>
+          <small><i class="fa-solid fa-tag"></i> Avg order <%= money(s.avgOrder) %></small>
+        </div>
+      </div>
+
+      <!-- ============ TREND + FUNNEL ============ -->
+      <div class="ad-split ad-split--wide" id="dashTrend" style="display:grid !important; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:16px; margin:0 0 18px; visibility:visible !important; opacity:1 !important;">
+
+        <div class="ad-card" style="display:block !important; visibility:visible !important; opacity:1 !important; background:#fff !important; border:1px solid #e4eaf1; border-radius:16px; padding:18px;">
+          <div class="ad-card__head ad-card__head--row">
+            <div>
+              <h2 style="color:#0b1f3a !important;">Last 6 Months</h2>
+              <p>Revenue with bookings and leads trend.</p>
+            </div>
+            <div class="ad-legend">
+              <span><i class="ad-dot ad-dot--gold"></i> Revenue</span>
+              <span><i class="ad-dot ad-dot--navy"></i> Bookings</span>
+              <span><i class="ad-dot ad-dot--green"></i> Leads</span>
+            </div>
+          </div>
+
+          <div class="pcx-chart" style="display:flex !important; align-items:flex-end; gap:12px; width:100%; min-height:220px; height:220px; padding:12px 8px 0; border:1px solid #e4eaf1; border-radius:12px; background:#fbfcfe !important; visibility:visible !important; opacity:1 !important;">
+            <% if (!ms.length) { %>
+              <div style="padding:20px;color:#667c94;">No month data yet.</div>
+            <% } %>
+            <% ms.forEach(function (m) {
+                 var hRev = barPx(m.revenue, maxRevenue);
+                 var hBook = barPx(m.bookings, maxCount);
+                 var hLead = barPx(m.leads, maxCount);
+            %>
+              <div style="flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;">
+                <div style="display:flex; align-items:flex-end; justify-content:center; gap:4px; width:100%; height:170px;">
+                  <div title="Revenue <%= money(m.revenue) %>" style="width:28%; max-width:18px; height:<%= hRev %>px; background:linear-gradient(180deg,#e6c14f,#bf9520); border-radius:6px 6px 0 0;"></div>
+                  <div title="Bookings <%= n(m.bookings) %>" style="width:28%; max-width:18px; height:<%= hBook %>px; background:linear-gradient(180deg,#1d466f,#0b1f3a); border-radius:6px 6px 0 0;"></div>
+                  <div title="Leads <%= n(m.leads) %>" style="width:28%; max-width:18px; height:<%= hLead %>px; background:linear-gradient(180deg,#35c46f,#15803d); border-radius:6px 6px 0 0;"></div>
+                </div>
+                <strong style="display:block; margin-top:8px; font-size:11px; color:#667c94;"><%= m.label %></strong>
+              </div>
+            <% }) %>
+          </div>
+
+          <% if (!maxRevenue && !maxCount) { %>
+            <div class="ad-note" style="margin:16px 0 0;">
+              No bookings or leads in this period yet. Charts will fill automatically when data arrives.
+            </div>
+          <% } %>
+        </div>
+
+        <div class="ad-card" style="display:block !important; visibility:visible !important; opacity:1 !important; background:#fff !important;">
+          <div class="ad-card__head">
+            <h2 style="color:#0b1f3a !important;">Lead Pipeline</h2>
+            <p>Enquiries by status.</p>
+          </div>
+
+          <% if (lStatus.length) { %>
+            <% lStatus.forEach(function (l) {
+                 var share = leadTotal ? Math.round((Number(l.total) / leadTotal) * 100) : 0;
+            %>
+              <div class="ad-meter">
+                <div class="ad-meter__top">
+                  <span><%= l.label %></span>
+                  <strong><%= n(l.total) %> · <%= share %>%</strong>
+                </div>
+                <div class="ad-meter__track">
+                  <span style="width:<%= share %>%"></span>
+                </div>
+              </div>
+            <% }) %>
+          <% } else { %>
+            <p class="ad-empty">No leads yet.</p>
+          <% } %>
+
+          <div class="ad-card__head" style="margin-top:22px;">
+            <h2>Payment Health</h2>
+            <p>Paid vs pending bookings.</p>
+          </div>
+
+          <div class="ad-meter">
+            <div class="ad-meter__top">
+              <span>Paid bookings</span>
+              <strong><%= paidShare %>%</strong>
+            </div>
+            <div class="ad-meter__track">
+              <span class="is-green" style="width:<%= paidShare %>%"></span>
+            </div>
+          </div>
+
+          <div class="ad-meter">
+            <div class="ad-meter__top">
+              <span>SEO ready pages</span>
+              <strong><%= seoOk %>/<%= seoList.length %></strong>
+            </div>
+            <div class="ad-meter__track">
+              <span class="is-gold" style="width:<%= seoList.length ? Math.round((seoOk / seoList.length) * 100) : 0 %>%"></span>
+            </div>
+          </div>
+
+          <div class="ad-actions" style="margin-top:16px;">
+            <a class="ad-btn ad-btn--ghost ad-btn--sm" href="/admin/seo">
+              <i class="fa-solid fa-magnifying-glass-chart"></i> Fix SEO
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ BEST SELLERS + RECENT BOOKINGS ============ -->
+      <div class="ad-split">
+
+        <div class="ad-card">
+          <div class="ad-card__head">
+            <h2>Best Selling Packages</h2>
+            <p>Bookings ke hisaab se top 5.</p>
+          </div>
+
+          <% if (top.length) { %>
+            <% top.forEach(function (t, i) { %>
+              <div class="ad-rank">
+                <span class="ad-rank__no"><%= i + 1 %></span>
+                <div class="ad-rank__body">
+                  <div class="ad-rank__top">
+                    <strong><%= t.tour_name || "Unnamed package" %></strong>
+                    <span><%= n(t.bookings) %> · <%= money(t.revenue) %></span>
+                  </div>
+                  <div class="ad-meter__track">
+                    <span class="is-gold" style="width:<%= topMax ? Math.round((Number(t.bookings) / topMax) * 100) : 0 %>%"></span>
+                  </div>
+                </div>
+              </div>
+            <% }) %>
+          <% } else { %>
+            <p class="ad-empty">Top packages will appear here after bookings come in.</p>
+          <% } %>
+
+          <div class="ad-actions" style="margin-top:14px;">
+            <a class="ad-btn ad-btn--ghost ad-btn--sm" href="/admin/tours">
+              <i class="fa-solid fa-suitcase-rolling"></i> Manage Packages
+            </a>
+          </div>
+        </div>
+
+        <div class="ad-card">
+          <div class="ad-card__head">
+            <h2>Recent Bookings</h2>
+            <p>Latest 6 orders.</p>
+          </div>
+
+          <div class="ad-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Package</th>
+                  <th>Mobile</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (books.length) { %>
+                  <% books.forEach(function (b) {
+                       var st = String(b.payment_status || "pending").toLowerCase();
+                       var okPay = ["paid", "captured", "success", "completed"].indexOf(st) > -1;
+                  %>
+                    <tr>
+                      <td><%= b.tour_name || "—" %></td>
+                      <td><%= b.mobile || "—" %></td>
+                      <td class="ad-nowrap"><strong><%= money(b.total_price) %></strong></td>
+                      <td>
+                        <span class="ad-pill <%= okPay ? 'ad-pill--ok' : 'ad-pill--warn' %>"><%= st %></span>
+                      </td>
+                      <td class="ad-nowrap"><%= shortDate(b.created_at || b.travel_date) %></td>
+                    </tr>
+                  <% }) %>
+                <% } else { %>
+                  <tr><td colspan="5" class="ad-empty-cell">No bookings yet.</td></tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ RECENT LEADS ============ -->
+      <div class="ad-card">
+        <div class="ad-card__head ad-card__head--row">
+          <div>
+            <h2>Recent Callback Leads</h2>
+            <p>Call new leads first.</p>
+          </div>
+          <a class="ad-btn ad-btn--ghost ad-btn--sm" href="/admin/leads">
+            <i class="fa-solid fa-list"></i> View All
+          </a>
+        </div>
+
+        <div class="ad-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Mobile</th>
+                <th>Package</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (leads.length) { %>
+                <% leads.forEach(function (l) {
+                     var st = String(l.status || "new").toLowerCase();
+                %>
+                  <tr>
+                    <td><%= l.name || "—" %></td>
+                    <td class="ad-nowrap"><%= l.mobile || "—" %></td>
+                    <td><%= l.tour_name || "General Enquiry" %></td>
+                    <td><span class="ad-pill <%= st === 'new' ? 'ad-pill--ok' : 'ad-pill--navy' %>"><%= st %></span></td>
+                    <td class="ad-nowrap"><%= shortDate(l.created_at) %></td>
+                    <td>
+                      <% if (l.mobile) { %>
+                        <a class="ad-btn ad-btn--sm" href="tel:<%= l.mobile %>">
+                          <i class="fa-solid fa-phone"></i> Call
+                        </a>
+                      <% } else { %>—<% } %>
+                    </td>
+                  </tr>
+                <% }) %>
+              <% } else { %>
+                <tr><td colspan="6" class="ad-empty-cell">No callback leads yet.</td></tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ============ CATALOGUE SNAPSHOT ============ -->
+      <div class="ad-card" id="dashCatalogueHead">
+        <div class="ad-card__head">
+          <h2>Catalogue Snapshot</h2>
+          <p>Packages, bookings and content health at a glance.</p>
+        </div>
+      </div>
+
+      <div class="ad-catalogue" id="dashCatalogue">
+
+        <div class="ad-card">
+          <div class="ad-card__head">
+            <h2>Packages &amp; Destinations</h2>
+            <p>Live catalogue counts.</p>
+          </div>
+          <div class="ad-catalogue__grid">
+            <div class="ad-catalogue__item">
+              <strong><%= n(s.tours) %></strong>
+              <span>Total Packages</span>
+            </div>
+            <div class="ad-catalogue__item">
+              <strong><%= n(s.toursActive) %></strong>
+              <span>Live Packages</span>
+            </div>
+            <div class="ad-catalogue__item">
+              <strong><%= n(s.domestic) %></strong>
+              <span>Domestic</span>
+            </div>
+            <div class="ad-catalogue__item">
+              <strong><%= n(s.international) %></strong>
+              <span>International</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ad-card">
+          <div class="ad-card__head">
+            <h2>Bookings &amp; Enquiries</h2>
+            <p>Demand and traveller pulse.</p>
+          </div>
+          <div class="ad-catalogue__grid">
+            <div class="ad-catalogue__item">
+              <strong><%= n(s.bookings30) %></strong>
+              <span>Bookings · 30d</span>
+            </div>
+            <div class="ad-catalogue__item">
+              <strong><%= n(s.travellers) %></strong>
+              <span>Total Travellers</span>
+            </div>
+            <div class="ad-catalogue__item">
+              <strong><%= n(s.leadsToday) %></strong>
+              <span>Leads Today</span>
+            </div>
+            <div class="ad-catalogue__item">
+              <strong><%= n(s.joiningPoints) %></strong>
+              <span>Joining Points</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ad-card">
+          <div class="ad-card__head">
+            <h2>Content &amp; Trust</h2>
+            <p>Blog, reviews and subscribers.</p>
+          </div>
+          <div class="ad-catalogue__grid">
+            <div class="ad-catalogue__item">
+              <strong><%= n(s.blogs) %></strong>
+              <span>Blog Posts</span>
+            </div>
+            <div class="ad-catalogue__item">
+              <strong><%= n(s.reviews) %></strong>
+              <span>Reviews</span>
+            </div>
+            <div class="ad-catalogue__item">
+              <strong><%= s.avgRating ? s.avgRating : "—" %></strong>
+              <span>Avg Rating</span>
+            </div>
+            <div class="ad-catalogue__item">
+              <strong><%= n(s.subscribers) %></strong>
+              <span>Subscribers</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ============ QUICK ACTIONS ============ -->
+      <div class="ad-card" style="margin-top:26px;">
+        <div class="ad-card__head">
+          <h2>Quick Actions</h2>
+          <p>Jump to the most used admin tools.</p>
+        </div>
+      </div>
+
+      <div class="ad-quick">
+        <a class="ad-quick__item" href="/admin/page-content">
+          <i class="fa-solid fa-pen-to-square"></i>
+          <strong>Page Content</strong>
+          <small>Banner, USP bar &amp; CTA text</small>
+        </a>
+        <a class="ad-quick__item" href="/admin/seo">
+          <i class="fa-solid fa-magnifying-glass-chart"></i>
+          <strong>SEO Manager</strong>
+          <small>Meta title &amp; description</small>
+        </a>
+        <a class="ad-quick__item" href="/admin/tours">
+          <i class="fa-solid fa-suitcase-rolling"></i>
+          <strong>Manage Tours</strong>
+          <small>Add &amp; edit packages</small>
+        </a>
+        <a class="ad-quick__item" href="/admin/blog">
+          <i class="fa-solid fa-newspaper"></i>
+          <strong>Blog</strong>
+          <small><%= n(s.blogs) %> posts · <%= n(s.blogsDraft) %> draft</small>
+        </a>
+        <a class="ad-quick__item" href="/admin/reviews">
+          <i class="fa-solid fa-star"></i>
+          <strong>Reviews</strong>
+          <small>Customer testimonials</small>
+        </a>
+        <a class="ad-quick__item" href="/admin/settings">
+          <i class="fa-solid fa-gear"></i>
+          <strong>Settings</strong>
+          <small>WhatsApp, payment &amp; keys</small>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  var mt = document.getElementById('menuToggle');
+  var sb = document.getElementById('sidebar');
+  if (mt && sb) mt.addEventListener('click', function () { sb.classList.toggle('active'); });
+  var cb = document.getElementById('closeSidebar');
+  if (cb && sb) cb.addEventListener('click', function () { sb.classList.remove('active'); });
+</script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories · Swayogi Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link rel="stylesheet" href="/public/css/admin-2026.css?v=20260810step10">
+</head>
+
+<body>
+    <div class="admin-container">
+        <%- include("../includes/admin-sidebar.ejs", { adminPage: "category" }) %>
+
+        <div class="main">
+            <%- include("../includes/admin-topbar.ejs", { topbarTitle: "Categories" }) %>
+
+            <div class="content">
+                <div class="top-bar">
+                    <h2>All Categories</h2>
+                    <div class="actions">
+                        <div class="search-box">
+                            <input type="text" id="catSearch" placeholder="Search...">
+                            <button type="button"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        </div>
+                        <button type="button" class="add-btn" onclick="openModal()">+ Add New</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>S.N.</th>
+                                <th>Image</th>
+                                <th>Name</th>
+                                <th>Order</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% categories.forEach(function (cat, index) {
+                                var catLive = (cat.status === "Enable" || cat.status === 1 || cat.status === "1" || String(cat.status || "").toLowerCase() === "enable");
+                            %>
+                                <tr>
+                                    <td><%= index + 1 %></td>
+                                    <td>
+                                        <% if (cat.image) { %><img src="/uploads/<%= cat.image %>" alt="" style="width:64px;height:44px;object-fit:cover;border-radius:8px;"><% } else { %>—<% } %>
+                                    </td>
+                                    <td><%= cat.name %></td>
+                                    <td><%= Number(cat.sort_order) || 100 %></td>
+                                    <td>
+                                        <span class="status-text <%= catLive ? 'active-status' : 'inactive-status' %>">
+                                            <%= catLive ? "Enable" : "Disable" %>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button type="button" class="edit-btn"
+                                                onclick="openEditModal('<%= cat.id %>', '<%= String(cat.name || '').replace(/'/g, "\\'") %>', '<%= Number(cat.sort_order) || 100 %>')">
+                                                Edit
+                                            </button>
+                                            <button type="button" class="status-btn"
+                                                onclick="toggleStatus('<%= cat.id %>', this)">
+                                                <%= catLive ? "Disable" : "Enable" %>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="categoryModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Category</h2>
+                <span class="close" onclick="closeModal()">✖</span>
+            </div>
+            <form action="/admin/category/add" method="POST" enctype="multipart/form-data" class="category-form">
+                <div class="form-group">
+                    <label>Category <span>*</span></label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label>Category Image</label>
+                    <input type="file" name="image" accept="image/*">
+                </div>
+                <div class="form-group">
+                    <label>Display Order</label>
+                    <input type="number" name="sort_order" value="100" min="0">
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="submit-btn">Add Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Category</h2>
+                <span class="close" onclick="closeEditModal()">✖</span>
+            </div>
+            <form action="/admin/category/update" method="POST" enctype="multipart/form-data" class="category-form">
+                <input type="hidden" name="id" id="editId">
+                <div class="form-group">
+                    <label>Category <span>*</span></label>
+                    <input type="text" name="name" id="editName" required>
+                </div>
+                <div class="form-group">
+                    <label>Replace Category Image</label>
+                    <input type="file" name="image" accept="image/*">
+                </div>
+                <div class="form-group">
+                    <label>Display Order</label>
+                    <input type="number" name="sort_order" id="editSortOrder" value="100" min="0">
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="submit-btn">Update Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openModal() {
+            document.getElementById("categoryModal").style.display = "flex";
+        }
+        function closeModal() {
+            document.getElementById("categoryModal").style.display = "none";
+        }
+        function openEditModal(id, name, sortOrder) {
+            document.getElementById("editId").value = id;
+            document.getElementById("editName").value = name || "";
+            document.getElementById("editSortOrder").value = sortOrder || 100;
+            document.getElementById("editModal").style.display = "flex";
+        }
+        function closeEditModal() {
+            document.getElementById("editModal").style.display = "none";
+        }
+        window.onclick = function (e) {
+            ["categoryModal", "editModal"].forEach(function (id) {
+                var m = document.getElementById(id);
+                if (e.target === m) m.style.display = "none";
+            });
+        };
+        async function toggleStatus(id) {
+            try {
+                var res = await fetch("/admin/category/toggle-status/" + id, { method: "POST" });
+                var data = await res.json();
+                if (data && data.success) location.reload();
+            } catch (err) {
+                alert("Status update failed");
+            }
+        }
+        (function () {
+            var input = document.getElementById("catSearch");
+            if (!input) return;
+            input.addEventListener("input", function () {
+                var q = (input.value || "").toLowerCase();
+                document.querySelectorAll(".table-container tbody tr").forEach(function (row) {
+                    row.style.display = row.textContent.toLowerCase().indexOf(q) >= 0 ? "" : "none";
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

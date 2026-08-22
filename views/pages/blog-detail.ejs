@@ -1,0 +1,41 @@
+﻿<% layout('/layouts/boilerplate.ejs') -%>
+<link rel="stylesheet" href="/css/contact-blog-2026.css?v=20260809en">
+
+<div class="bl-page">
+  <section class="bl-section">
+    <div class="bl-wrap bl-detail">
+      <article class="bl-article">
+        <% if (blog.image) { %>
+          <div class="bl-article__cover">
+            <img src="/uploads/<%= blog.image %>" alt="<%= blog.title %>">
+          </div>
+        <% } %>
+        <div class="bl-article__content">
+          <span class="bl-tag"><%= blog.category || "Travel" %></span>
+          <h1><%= blog.title %></h1>
+          <p class="bl-sub"><%= blog.created_at ? new Date(blog.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : "" %></p>
+          <% if (blog.excerpt) { %><p style="font-weight:600;color:#0b1f3a;"><%= blog.excerpt %></p><% } %>
+          <div class="body"><%= blog.content %></div>
+        </div>
+      </article>
+
+      <aside class="bl-side">
+        <div class="bl-card">
+          <h2 style="font-size:1.15rem;">Related Posts</h2>
+          <% if (related && related.length) { %>
+            <% related.forEach(function (r) { %>
+              <a href="/blog/<%= r.slug %>"><%= r.title %></a>
+            <% }) %>
+          <% } else { %>
+            <p class="bl-sub">More stories coming soon.</p>
+          <% } %>
+        </div>
+        <div class="bl-card">
+          <h2 style="font-size:1.15rem;">Need a Trip?</h2>
+          <p class="bl-sub">Let our experts plan your next holiday.</p>
+          <a class="sy-btn sy-btn--gold" href="/contact">Contact Us</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</div>

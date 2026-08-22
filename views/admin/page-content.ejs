@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include("../includes/admin-head.ejs", { pageTitle: "Page Content · Swayogi Admin" }) %>
+  <style>
+    .pc-table-wrap {
+      background: #fff;
+      border: 1px solid #e4eaf1;
+      border-radius: 16px;
+      box-shadow: 0 14px 34px rgba(11, 31, 58, 0.08);
+      overflow: auto;
+    }
+    .pc-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    .pc-table th,
+    .pc-table td {
+      padding: 16px 18px;
+      text-align: left;
+      vertical-align: middle;
+      border-bottom: 1px solid #e4eaf1;
+      color: #14273d !important;
+      background: #fff !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+    .pc-table th {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #667c94 !important;
+      background: #f8fafc !important;
+    }
+    .pc-table tr:last-child td { border-bottom: 0; }
+    .pc-table tr:hover td { background: #fbfcfe !important; }
+    .pc-name {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #0b1f3a !important;
+      margin: 0 0 4px;
+    }
+    .pc-url {
+      font-size: 12px;
+      color: #667c94 !important;
+      font-weight: 500;
+    }
+    .pc-preview {
+      font-size: 13px;
+      color: #14273d !important;
+      line-height: 1.45;
+      max-width: 420px;
+    }
+    .pc-preview strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #0b1f3a !important;
+    }
+    .pc-usp {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(11, 31, 58, 0.08);
+      color: #0b1f3a !important;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pc-actions {
+      display: flex !important;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      visibility: visible !important;
+      opacity: 1 !important;
+    }
+    .pc-actions a {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px !important;
+      border-radius: 999px !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      text-decoration: none !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      white-space: nowrap;
+    }
+    .pc-btn-edit {
+      background: linear-gradient(135deg, #e6c14f 0%, #d4af37 45%, #bf9520 100%) !important;
+      color: #14273d !important;
+      border: 0 !important;
+      box-shadow: 0 10px 22px rgba(212, 175, 55, 0.28);
+    }
+    .pc-btn-view {
+      background: #fff !important;
+      color: #0b1f3a !important;
+      border: 1.5px solid #e4eaf1 !important;
+    }
+    .pc-mobile-list { display: none; }
+    @media (max-width: 760px) {
+      .pc-table-wrap { display: none; }
+      .pc-mobile-list { display: block; }
+      .pc-mobile-item {
+        background: #fff;
+        border: 1px solid #e4eaf1;
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 12px;
+      }
+      .pc-mobile-item .pc-actions { margin-top: 14px; }
+    }
+  </style>
+</head>
+<body>
+<div class="admin-container">
+  <%- include("../includes/admin-sidebar.ejs", { adminPage: "pageContent" }) %>
+
+  <div class="main">
+    <%- include("../includes/admin-topbar.ejs", { topbarTitle: "Page Content" }) %>
+
+    <div class="content">
+      <div class="ad-hero">
+        <div>
+          <p class="eyebrow">Admin · Page Content</p>
+          <h1>Banners, USP Bar &amp; CTA Text</h1>
+          <p>Click <strong>Edit</strong> on any row to change banner text, buttons, USP bar and CTA.</p>
+        </div>
+        <span class="ad-pill"><i class="fa-solid fa-pen-to-square"></i> <%= pageKeys.length %> Pages Editable</span>
+      </div>
+
+      <div class="ad-note">
+        <strong>Tip:</strong> Banner heading has two parts — <strong>Title</strong> (white) and <strong>Title Accent</strong> (gold). Leave blank to restore the default text.
+      </div>
+
+      <div class="pc-table-wrap">
+        <table class="pc-table">
+          <thead>
+            <tr>
+              <th style="width:18%">Page</th>
+              <th style="width:42%">Current Banner</th>
+              <th style="width:10%">USP</th>
+              <th style="width:30%">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% pageKeys.forEach(function(key){
+              var p = pages[key] || {};
+              var hero = p.hero || {};
+              var uspCount = Array.isArray(p.usp) ? p.usp.length : 0;
+              var titleLine = ((hero.title || "") + " " + (hero.titleAccent || "")).trim();
+              var sub = String(hero.subtitle || "");
+              var editUrl = "/admin/page-content/" + key;
+              var viewUrl = p.url || ("/" + key);
+            %>
+              <tr>
+                <td>
+                  <div class="pc-name"><%= p.label || key %></div>
+                  <div class="pc-url"><%= viewUrl %></div>
+                </td>
+                <td>
+                  <div class="pc-preview">
+                    <strong><%= titleLine || "—" %></strong>
+                    <%= sub.slice(0, 110) %><%= sub.length > 110 ? "…" : "" %>
+                  </div>
+                </td>
+                <td><span class="pc-usp"><%= uspCount %> USP</span></td>
+                <td>
+                  <div class="pc-actions">
+                    <a class="pc-btn-edit" href="<%= editUrl %>">
+                      <i class="fa-solid fa-pen-to-square"></i> Edit
+                    </a>
+                    <a class="pc-btn-view" href="<%= viewUrl %>" target="_blank" rel="noopener">
+                      <i class="fa-solid fa-arrow-up-right-from-square"></i> View
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pc-mobile-list">
+        <% pageKeys.forEach(function(key){
+          var p = pages[key] || {};
+          var hero = p.hero || {};
+          var uspCount = Array.isArray(p.usp) ? p.usp.length : 0;
+          var titleLine = ((hero.title || "") + " " + (hero.titleAccent || "")).trim();
+          var sub = String(hero.subtitle || "");
+          var editUrl = "/admin/page-content/" + key;
+          var viewUrl = p.url || ("/" + key);
+        %>
+          <div class="pc-mobile-item">
+            <div class="pc-name"><%= p.label || key %></div>
+            <div class="pc-url"><%= viewUrl %> · <%= uspCount %> USP</div>
+            <div class="pc-preview" style="margin-top:10px;">
+              <strong><%= titleLine || "—" %></strong>
+              <%= sub.slice(0, 100) %><%= sub.length > 100 ? "…" : "" %>
+            </div>
+            <div class="pc-actions">
+              <a class="pc-btn-edit" href="<%= editUrl %>"><i class="fa-solid fa-pen-to-square"></i> Edit</a>
+              <a class="pc-btn-view" href="<%= viewUrl %>" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> View</a>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  var mt = document.getElementById('menuToggle');
+  var sb = document.getElementById('sidebar');
+  if (mt && sb) mt.addEventListener('click', function(){ sb.classList.toggle('active'); });
+  var cb = document.getElementById('closeSidebar');
+  if (cb && sb) cb.addEventListener('click', function(){ sb.classList.remove('active'); });
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<% if (tours.length > 0) { %>
+
+  <% tours.forEach((tour) => {
+    var rawDays = tour.days;
+    var daysNum = parseInt(String(rawDays == null ? "" : rawDays).replace(/[^\d].*$/, ""), 10);
+    if (!Number.isFinite(daysNum) || daysNum < 1) daysNum = 1;
+    var nights = Math.max(daysNum - 1, 0);
+    var durationLabel = (typeof rawDays === "string" && /day|night/i.test(rawDays))
+      ? String(rawDays).trim()
+      : (daysNum + "D / " + nights + "N");
+  %>
+    <div class="travel-card">
+      <div class="travel-card-image">
+        <a href="/tour/<%= tour.id %>">
+          <img src="/uploads/<%= tour.image1 %>" alt="<%= tour.title %>" loading="lazy"
+               onerror="this.onerror=null;this.src='/images/logo.png';">
+        </a>
+        <div class="travel-wishlist" data-tour-id="<%= tour.id %>">
+          <i class="fa-regular fa-heart"></i>
+        </div>
+      </div>
+
+      <div class="travel-card-content">
+        <div class="travel-location-days">
+          <span>
+            <i class="fa-solid fa-location-dot"></i>
+            <%= tour.location_name || "India" %>
+          </span>
+          <span>
+            <i class="fa-regular fa-clock"></i>
+            <%= durationLabel %>
+          </span>
+        </div>
+
+        <div class="travel-rating">
+          <%
+            var rating = Number(tour.rating) || 0;
+            var fullStars = Math.floor(rating);
+            var emptyStars = 5 - fullStars;
+          %>
+          <%= "★".repeat(fullStars) %><%= "☆".repeat(emptyStars) %>
+          (<%= rating.toFixed(1) %>)
+        </div>
+
+        <div class="travel-card-title"><%= tour.title %></div>
+        <% if (tour.location_name) { %>
+          <div class="travel-card-sub"><%= tour.location_name %><% if (daysNum) { %> · <%= nights %>N/<%= daysNum %>D<% } %></div>
+        <% } %>
+
+        <div class="travel-card-incs" aria-hidden="true">
+          <span title="Flight"><i class="fa-solid fa-plane"></i></span>
+          <span title="Hotel"><i class="fa-solid fa-hotel"></i></span>
+          <span title="Sightseeing"><i class="fa-solid fa-binoculars"></i></span>
+          <span title="Meals"><i class="fa-solid fa-utensils"></i></span>
+          <span title="Transfers"><i class="fa-solid fa-car"></i></span>
+        </div>
+
+        <div class="travel-price-book">
+          <div class="travel-price">
+            ₹<%= Number(tour.price).toLocaleString("en-IN") %>
+            <small>/ per adult</small>
+          </div>
+          <a href="/tour/<%= tour.id %>" class="travel-book-btn">
+            Book
+            <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+
+<% } else { %>
+
+  <div class="travel-no-result">
+    <i class="fa-solid fa-map-location-dot"></i>
+    <h2>No Tours Found</h2>
+    <p>We couldn't find any tours matching your filters.</p>
+    <button id="clearFilters" class="travel-book-btn" type="button">Clear Filters</button>
+  </div>
+
+<% } %>

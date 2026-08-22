@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include("../includes/admin-head.ejs", { pageTitle: "Website Settings · Swayogi Admin" }) %>
+  <style>
+    .settings-page .settings-grid { display: grid; gap: 16px; max-width: 980px; }
+    .settings-page .settings-card__head h2 { margin: 0 0 4px; }
+    .settings-page .settings-card__head p { margin: 0 0 14px; color: #667c94; font-size: 13.5px; }
+    .settings-page .field { display: block; margin: 0 0 12px; }
+    .settings-page .field > span { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin: 0 0 6px; }
+    .settings-page .field input,
+    .settings-page .field textarea {
+      width: 100%; min-height: 44px; padding: 11px 12px; border: 1px solid #dbe3ee;
+      border-radius: 10px; background: #fff; color: #14273d; font-size: 14px;
+      font-family: Poppins, system-ui, sans-serif;
+    }
+    .settings-page .field textarea { min-height: 88px; resize: vertical; }
+    .settings-page .field small { display: block; margin-top: 4px; color: #667c94; font-size: 12px; }
+    .settings-page .settings-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .settings-page .set-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 760px) { .settings-page .set-grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="admin-container">
+  <%- include("../includes/admin-sidebar.ejs", { adminPage: "settings" }) %>
+  <div class="main">
+    <%- include("../includes/admin-topbar.ejs", { topbarTitle: "Settings" }) %>
+
+    <div class="content settings-page">
+      <%
+        function escAttr(v) {
+          return String(v == null ? "" : v)
+            .replace(/&/g, "&amp;")
+            .replace(/"/g, "&quot;")
+            .replace(/</g, "&lt;");
+        }
+      %>
+
+      <div class="settings-hero">
+        <div>
+          <p class="eyebrow">Admin · Settings</p>
+          <h1>Website &amp; Integrations</h1>
+          <p>Update public contact details, social links and technical keys once — the website uses them everywhere.</p>
+        </div>
+        <div class="settings-live-pill <%= settings.tourUi === 'new' ? 'is-new' : 'is-old' %>">
+          Live UI: <strong><%= settings.tourUi === 'new' ? 'NEW 2026' : 'OLD CLASSIC' %></strong>
+        </div>
+      </div>
+
+      <% if (typeof saved !== "undefined" && saved) { %>
+        <div class="ad-toast settings-toast"><i class="fa-solid fa-circle-check"></i> Settings updated successfully.</div>
+      <% } %>
+      <% if (typeof saveError !== "undefined" && saveError) { %>
+        <div class="ad-toast ad-toast--error"><i class="fa-solid fa-circle-exclamation"></i> <%= saveError %></div>
+      <% } %>
+
+      <form id="settingsForm" action="/admin/settings" method="POST" class="settings-grid" novalidate>
+
+        <section class="settings-card">
+          <div class="settings-card__head">
+            <h2>1. General</h2>
+            <p>Brand identity shown across the public website.</p>
+          </div>
+          <label class="field">
+            <span>Site Name</span>
+            <input type="text" name="siteName" required maxlength="120" value="<%= escAttr(settings.siteName) %>" placeholder="Swayogi Travels">
+          </label>
+          <div class="set-grid-2">
+            <label class="field">
+              <span>Logo path</span>
+              <input type="text" name="logo" value="<%= escAttr(settings.logo) %>" placeholder="/images/logo.png">
+              <small>Path or https URL. Leave as /images/logo.png if unsure.</small>
+            </label>
+            <label class="field">
+              <span>Favicon path</span>
+              <input type="text" name="favicon" value="<%= escAttr(settings.favicon) %>" placeholder="/public/images/logo.png">
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-card">
+          <div class="settings-card__head">
+            <h2>2. Contact</h2>
+            <p>Phone, WhatsApp, email and address used in navbar, footer and CTAs.</p>
+          </div>
+          <div class="set-grid-2">
+            <label class="field">
+              <span>Phone (with country code)</span>
+              <input type="text" name="phone" value="<%= escAttr(settings.phone) %>" placeholder="917065561119">
+            </label>
+            <label class="field">
+              <span>WhatsApp number (with country code)</span>
+              <input type="text" name="whatsappNumber" value="<%= escAttr(settings.whatsappNumber) %>" placeholder="917065561119">
+              <small>Digits only preferred. wa.me URLs are normalized automatically.</small>
+            </label>
+          </div>
+          <label class="field">
+            <span>Email</span>
+            <input type="email" name="email" value="<%= escAttr(settings.email) %>" placeholder="hello@swayogitravels.com">
+          </label>
+          <label class="field">
+            <span>Address</span>
+            <textarea name="address" rows="3"><%= settings.address || "" %></textarea>
+          </label>
+          <label class="field">
+            <span>Office hours</span>
+            <textarea name="officeHours" rows="2"><%= settings.officeHours || "" %></textarea>
+          </label>
+        </section>
+
+        <section class="settings-card">
+          <div class="settings-card__head">
+            <h2>3. Social Media</h2>
+            <p>Leave blank to hide that icon on the public site. Only http/https URLs are allowed.</p>
+          </div>
+          <div class="set-grid-2">
+            <label class="field">
+              <span>Instagram</span>
+              <input type="url" name="instagramUrl" value="<%= escAttr(settings.instagramUrl) %>" placeholder="https://instagram.com/...">
+            </label>
+            <label class="field">
+              <span>Facebook</span>
+              <input type="url" name="facebookUrl" value="<%= escAttr(settings.facebookUrl) %>" placeholder="https://facebook.com/...">
+            </label>
+            <label class="field">
+              <span>YouTube</span>
+              <input type="url" name="youtubeUrl" value="<%= escAttr(settings.youtubeUrl) %>" placeholder="https://youtube.com/...">
+            </label>
+            <label class="field">
+              <span>Twitter / X</span>
+              <input type="url" name="twitterUrl" value="<%= escAttr(settings.twitterUrl) %>" placeholder="https://x.com/...">
+            </label>
+            <label class="field">
+              <span>LinkedIn</span>
+              <input type="url" name="linkedinUrl" value="<%= escAttr(settings.linkedinUrl) %>" placeholder="https://linkedin.com/...">
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-card">
+          <div class="settings-card__head">
+            <h2>4. Footer</h2>
+            <p>Short about text and copyright line.</p>
+          </div>
+          <label class="field">
+            <span>Footer text</span>
+            <textarea name="footerText" rows="3"><%= settings.footerText || "" %></textarea>
+          </label>
+          <label class="field">
+            <span>Copyright text</span>
+            <input type="text" name="copyrightText" value="<%= escAttr(settings.copyrightText) %>" placeholder="Swayogi Travels. All Rights Reserved.">
+            <small>Year is added automatically on the public footer.</small>
+          </label>
+        </section>
+
+        <section class="settings-card">
+          <div class="settings-card__head">
+            <h2>5. Public Website UI</h2>
+            <p>Tour detail layout mode.</p>
+          </div>
+          <div class="ui-choice">
+            <label class="ui-option <%= settings.tourUi !== 'new' ? 'active' : '' %>">
+              <input type="radio" name="tourUi" value="old" <%= settings.tourUi !== 'new' ? 'checked' : '' %>>
+              <span class="ui-option__title">Old Classic UI</span>
+              <span class="ui-option__desc">Current stable look</span>
+            </label>
+            <label class="ui-option <%= settings.tourUi === 'new' ? 'active' : '' %>">
+              <input type="radio" name="tourUi" value="new" <%= settings.tourUi === 'new' ? 'checked' : '' %>>
+              <span class="ui-option__title">New Premium UI</span>
+              <span class="ui-option__desc">2026 travel layout</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-card">
+          <div class="settings-card__head">
+            <h2>6. Technical · Razorpay</h2>
+            <p>Leave secret blank to keep the existing value. Never shown on the public website.</p>
+          </div>
+          <label class="field">
+            <span>Key ID (public)</span>
+            <input type="text" name="razorpayKeyId" value="<%= escAttr(settings.razorpayKeyId) %>" placeholder="rzp_live_xxx" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>Key Secret</span>
+            <input type="password" name="razorpayKeySecret" value="" placeholder="<%= hasRazorpaySecret ? '•••••••• (leave blank to keep)' : '••••••••' %>" autocomplete="new-password">
+          </label>
+        </section>
+
+        <section class="settings-card">
+          <div class="settings-card__head">
+            <h2>7. Technical · Google Reviews</h2>
+            <p>Places API for homepage reviews. Leave API key blank to keep the current key.</p>
+          </div>
+          <label class="field">
+            <span>Places API Key</span>
+            <input type="password" name="googlePlacesApiKey" value="" placeholder="<%= hasGoogleApiKey ? '•••••••• (leave blank to keep)' : 'AIza...' %>" autocomplete="new-password">
+          </label>
+          <label class="field">
+            <span>Google Place ID</span>
+            <input type="text" name="googlePlaceId" value="<%= escAttr(settings.googlePlaceId) %>" placeholder="ChIJ...">
+          </label>
+        </section>
+
+        <div class="settings-actions">
+          <button type="submit" class="btn-save" id="settingsSaveBtn">Save Settings</button>
+          <a class="btn-ghost" href="/" target="_blank" rel="noopener">Preview Homepage</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  document.querySelectorAll(".ui-option").forEach(function (el) {
+    el.addEventListener("click", function () {
+      document.querySelectorAll(".ui-option").forEach(function (x) { x.classList.remove("active"); });
+      el.classList.add("active");
+    });
+  });
+
+  var form = document.getElementById("settingsForm");
+  var btn = document.getElementById("settingsSaveBtn");
+  var submitting = false;
+  if (form && btn) {
+    form.addEventListener("submit", function (e) {
+      if (submitting) {
+        e.preventDefault();
+        return;
+      }
+      submitting = true;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+    });
+  }
+
+  var sidebar = document.getElementById("sidebar");
+  var menuToggle = document.getElementById("menuToggle");
+  var closeSidebar = document.getElementById("closeSidebar");
+  if (menuToggle && sidebar) menuToggle.onclick = function () { sidebar.classList.add("active"); };
+  if (closeSidebar && sidebar) closeSidebar.onclick = function () { sidebar.classList.remove("active"); };
+})();
+</script>
+</body>
+</html>

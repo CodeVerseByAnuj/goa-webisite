@@ -1,0 +1,59 @@
+<% layout('/layouts/boilerplate.ejs') -%>
+<link rel="stylesheet" href="/css/gallery-2026.css?v=20260816g1">
+
+<%
+  var activeCategory = (typeof category !== "undefined" && category) ? String(category) : "All";
+  var items = (typeof images !== "undefined" && images) ? images : [];
+  var filters = [
+    { value: "All", label: "All" },
+    { value: "Domestic", label: "Domestic Tours" },
+    { value: "International", label: "International Tours" },
+    { value: "Honeymoon", label: "Honeymoon" }
+  ];
+%>
+
+<div class="gy-page">
+  <section class="gy-hero">
+    <div class="gy-wrap">
+      <p class="gy-eyebrow">Swayogi Travels</p>
+      <h1>Travel Gallery</h1>
+      <p>Browse trip moments by category — Domestic, International and Honeymoon.</p>
+    </div>
+  </section>
+
+  <section class="gy-section">
+    <div class="gy-wrap">
+      <div class="gy-filters" role="tablist" aria-label="Gallery categories">
+        <% filters.forEach(function (f) {
+          var href = f.value === "All" ? "/gallery" : ("/gallery?category=" + encodeURIComponent(f.value));
+          var isOn = activeCategory === f.value;
+        %>
+          <a href="<%= href %>" class="gy-filter<%= isOn ? ' is-active' : '' %>"<%= isOn ? ' aria-current="page"' : '' %>><%= f.label %></a>
+        <% }) %>
+      </div>
+
+      <% if (items.length) { %>
+        <div class="gy-grid">
+          <% items.forEach(function (g) {
+            var alt = String(g.title || ((g.category || "Travel") + " gallery")).trim();
+          %>
+            <figure class="gy-card">
+              <img src="/uploads/<%= g.image %>" alt="<%= alt %>" loading="lazy">
+              <% if (g.title || g.category) { %>
+                <figcaption>
+                  <% if (g.title) { %><strong><%= g.title %></strong><% } %>
+                  <% if (g.category) { %><span><%= g.category %></span><% } %>
+                </figcaption>
+              <% } %>
+            </figure>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <div class="gy-empty">
+          <h2>No gallery images yet</h2>
+          <p>Upload photos from Admin → Gallery to show them here.</p>
+        </div>
+      <% } %>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include("../includes/admin-head.ejs", { pageTitle: page.label + " Content · Swayogi Admin" }) %>
+  <style>
+    /* Isolated editor styles — not affected by old admin CSS class clashes */
+    .pcx-root { display:block !important; visibility:visible !important; opacity:1 !important; color:#14273d !important; background:#f4f7fb !important; padding:0 !important; min-height:70vh !important; position:relative !important; z-index:2 !important; }
+    .pcx-root * { box-sizing:border-box; }
+    .pcx-banner { display:block !important; background:#0b1f3a !important; color:#fff !important; border-radius:16px !important; padding:22px 24px !important; margin:0 0 18px !important; }
+    .pcx-banner h1 { margin:4px 0 8px !important; font-size:26px !important; color:#fff !important; font-family:"Playfair Display",Georgia,serif !important; }
+    .pcx-banner p { margin:0 !important; color:rgba(255,255,255,.8) !important; font-size:14px !important; }
+    .pcx-banner a { display:inline-block !important; margin-top:14px !important; background:#d4af37 !important; color:#0b1f3a !important; text-decoration:none !important; font-weight:700 !important; padding:10px 16px !important; border-radius:999px !important; }
+    .pcx-note { display:block !important; background:#fff !important; border:1px solid #e4eaf1 !important; border-radius:12px !important; padding:12px 14px !important; margin:0 0 16px !important; color:#14273d !important; }
+    .pcx-note code { background:#f1f5f9; padding:2px 6px; border-radius:6px; font-size:11px; }
+    .pcx-toast { display:flex !important; gap:10px; align-items:center; background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; border-radius:12px; padding:12px 14px; margin:0 0 16px; font-weight:600; }
+    .pcx-toast.err { background:#fef2f2; color:#b91c1c; border-color:#fecaca; }
+    .pcx-card { display:block !important; background:#fff !important; border:1px solid #e4eaf1 !important; border-radius:16px !important; padding:20px !important; margin:0 0 16px !important; color:#14273d !important; box-shadow:0 10px 28px rgba(11,31,58,.06) !important; }
+    .pcx-card h2 { margin:0 0 6px !important; font-size:20px !important; color:#0b1f3a !important; font-family:"Playfair Display",Georgia,serif !important; }
+    .pcx-card .sub { margin:0 0 16px !important; color:#667c94 !important; font-size:13px !important; }
+    .pcx-card .sub code { background:#f8fafc; border:1px solid #e2e8f0; padding:1px 6px; border-radius:6px; font-size:11px; color:#0b1f3a; }
+    .pcx-field { display:block !important; margin:0 0 14px !important; }
+    .pcx-field > span { display:block !important; font-size:12px !important; font-weight:700 !important; color:#334155 !important; margin:0 0 6px !important; }
+    .pcx-field > span code { font-weight:600; color:#64748b; margin-left:4px; }
+    .pcx-field input, .pcx-field textarea {
+      display:block !important; width:100% !important; min-height:46px !important; padding:12px 14px !important;
+      border:1px solid #dbe3ee !important; border-radius:10px !important; background:#fff !important;
+      color:#14273d !important; -webkit-text-fill-color:#14273d !important; font-size:15px !important;
+      font-family:Poppins,system-ui,sans-serif !important;
+    }
+    .pcx-field input:focus, .pcx-field textarea:focus {
+      outline:none !important; border-color:#0b1f3a !important; box-shadow:0 0 0 3px rgba(11,31,58,.12) !important;
+    }
+    .pcx-field textarea { min-height:96px !important; resize:vertical !important; }
+    .pcx-grid { display:grid !important; grid-template-columns:1fr 1fr; gap:12px; }
+    @media (max-width:760px){ .pcx-grid { grid-template-columns:1fr !important; } }
+    .pcx-actions { display:flex !important; flex-wrap:wrap; gap:10px; position:sticky; bottom:12px; background:#f4f7fb; padding:12px 0; z-index:5; }
+    .pcx-btn { display:inline-flex !important; align-items:center; gap:8px; border:0; border-radius:999px; padding:12px 18px; font-weight:700; cursor:pointer; text-decoration:none; font-size:14px; }
+    .pcx-btn-main { background:#0b1f3a !important; color:#fff !important; }
+    .pcx-btn-gold { background:#d4af37 !important; color:#0b1f3a !important; }
+    .pcx-btn-ghost { background:#fff !important; color:#0b1f3a !important; border:1px solid #dbe3ee !important; }
+    .pcx-count { display:block; font-size:12px; color:#667c94; margin-top:4px; }
+    .pcx-count.over { color:#b91c1c; font-weight:700; }
+    .pcx-serp { background:#fff; border:1px solid #e4eaf1; border-radius:12px; padding:14px; }
+    .pcx-serp .u { color:#0b7; font-size:13px; }
+    .pcx-serp .t { color:#1a0dab; font-size:18px; margin:4px 0; }
+    .pcx-serp .d { color:#4d5156; font-size:13px; }
+  </style>
+</head>
+<body>
+<div class="admin-container">
+  <%- include("../includes/admin-sidebar.ejs", { adminPage: "pageContent" }) %>
+  <div class="main">
+    <%- include("../includes/admin-topbar.ejs", { topbarTitle: "Editing · " + page.label }) %>
+
+    <div class="content pcx-root" id="pcxRoot">
+      <%
+        function escAttr(v) {
+          return String(v == null ? "" : v)
+            .replace(/&/g, "&amp;")
+            .replace(/"/g, "&quot;")
+            .replace(/</g, "&lt;");
+        }
+        function escText(v) {
+          return String(v == null ? "" : v)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;");
+        }
+        var h = (page && page.hero) ? page.hero : {};
+        var c = (page && page.cta) ? page.cta : {};
+        var s = (page && page.seo) ? page.seo : {};
+        var st = (typeof storage !== "undefined" && storage) ? storage : null;
+      %>
+
+      <div class="pcx-banner">
+        <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#d4af37;font-weight:700;">Page Content · <%- escText(page.url) %></div>
+        <h1><%- escText(page.label) %> Page</h1>
+          <p>Edit banner text, buttons, USP bar and CTA. Click Save to publish instantly into MySQL table <code>swayogi_page_content</code>.</p>
+        <a href="<%= page.url %>" target="_blank" rel="noopener">Live Preview</a>
+      </div>
+
+      <% if (typeof saved !== "undefined" && saved) { %>
+        <div class="pcx-toast" id="pcSaveToast"><i class="fa-solid fa-circle-check"></i> Page content updated successfully.</div>
+      <% } else if (typeof saveError !== "undefined" && saveError) { %>
+        <div class="pcx-toast err" id="pcSaveToast"><i class="fa-solid fa-circle-exclamation"></i> <%- escText(saveError) %></div>
+      <% } else { %>
+        <div id="pcSaveToast" style="display:none;"></div>
+      <% } %>
+
+      <% if (st) { %>
+        <div class="pcx-note" id="pcxStorageNote">
+          <strong>Storage:</strong>
+          <span id="pcxStorageLabel"><%= st.label || (st.mode === "database" ? "Database (safe)" : (st.mode === "file" ? "File" : "Defaults")) %></span>
+          <% if (st.path) { %> · <code id="pcxStoragePath" style="font-size:11px;"><%- escText(st.path) %></code><% } %>
+          <% if (st.lastSaveAt) { %> · Last save: <strong><%- escText(st.lastSaveAt) %></strong><% } %>
+        </div>
+      <% } %>
+
+      <form class="pcx-form" action="/admin/page-content/<%= pageKey %>" method="POST" enctype="multipart/form-data" autocomplete="off">
+
+        <section class="pcx-card">
+          <h2>Banner / Hero Section</h2>
+          <p class="sub">Each field saves as its own key inside <code>hero_json</code> (title, subtitle, eyebrow, buttons — not one mixed blob).</p>
+
+          <div class="pcx-grid">
+            <label class="pcx-field">
+              <span>Banner Image URL <code>hero.backgroundImage</code></span>
+              <input type="text" name="backgroundImage" value="<%- escAttr(h.backgroundImage) %>" placeholder="https://... or /uploads/...">
+            </label>
+            <label class="pcx-field">
+              <span>Upload New Banner Image</span>
+              <input type="file" name="heroImage" accept="image/*">
+            </label>
+          </div>
+
+          <label class="pcx-field">
+            <span>Eyebrow <code>hero.eyebrow</code></span>
+            <input type="text" name="eyebrow" value="<%- escAttr(h.eyebrow) %>" placeholder="Discover Incredible India">
+          </label>
+
+          <div class="pcx-grid">
+            <label class="pcx-field">
+              <span>Title <code>hero.title</code></span>
+              <input type="text" name="title" value="<%- escAttr(h.title) %>" placeholder="Explore the Beauty of India," required>
+            </label>
+            <label class="pcx-field">
+              <span>Title Accent <code>hero.titleAccent</code></span>
+              <input type="text" name="titleAccent" value="<%- escAttr(h.titleAccent) %>" placeholder="One Journey at a Time">
+            </label>
+          </div>
+
+          <label class="pcx-field">
+            <span>Subtitle <code>hero.subtitle</code></span>
+            <textarea name="subtitle" rows="3" placeholder="Short 1-2 line description..."><%- escText(h.subtitle) %></textarea>
+          </label>
+
+          <div class="pcx-grid">
+            <label class="pcx-field">
+              <span>Primary Button Text</span>
+              <input type="text" name="primaryLabel" value="<%- escAttr(h.primaryLabel) %>" placeholder="Explore Packages">
+            </label>
+            <label class="pcx-field">
+              <span>Primary Button Link</span>
+              <input type="text" name="primaryLink" value="<%- escAttr(h.primaryLink) %>" placeholder="/tour">
+            </label>
+            <label class="pcx-field">
+              <span>Secondary Button Text</span>
+              <input type="text" name="secondaryLabel" value="<%- escAttr(h.secondaryLabel) %>" placeholder="Talk to Expert">
+            </label>
+            <label class="pcx-field">
+              <span>Secondary Button Link</span>
+              <input type="text" name="secondaryLink" value="<%- escAttr(h.secondaryLink) %>" placeholder="/contact">
+            </label>
+          </div>
+        </section>
+
+        <section class="pcx-card">
+          <h2>USP Bar</h2>
+          <p class="sub">One line = one USP. Format: <strong>icon-name|Text</strong> (example: fa-tags|Best Price Guarantee)</p>
+          <label class="pcx-field">
+            <span>USP Items</span>
+            <textarea name="uspLines" id="uspLines" rows="8" spellcheck="false"><%- escText(typeof uspLines !== "undefined" ? uspLines : "") %></textarea>
+          </label>
+          <div id="uspPreview" style="display:flex;flex-wrap:wrap;gap:8px;color:#0b1f3a;"></div>
+        </section>
+
+        <section class="pcx-card">
+          <h2>Bottom CTA Band</h2>
+          <p class="sub">The call-to-action band at the bottom of the page.</p>
+          <div class="pcx-grid">
+            <label class="pcx-field">
+              <span>CTA Background Image URL</span>
+              <input type="text" name="ctaBackgroundImage" value="<%- escAttr(c.backgroundImage) %>" placeholder="https://... or /uploads/...">
+            </label>
+            <label class="pcx-field">
+              <span>Upload New CTA Image</span>
+              <input type="file" name="ctaImage" accept="image/*">
+            </label>
+          </div>
+          <label class="pcx-field">
+            <span>CTA Heading</span>
+            <input type="text" name="ctaTitle" value="<%- escAttr(c.title) %>" placeholder="Ready to Plan Your Next Holiday?">
+          </label>
+          <label class="pcx-field">
+            <span>CTA Sub-text</span>
+            <input type="text" name="ctaSubtitle" value="<%- escAttr(c.subtitle) %>" placeholder="Let our travel experts plan the perfect trip for you.">
+          </label>
+        </section>
+
+        <section class="pcx-card">
+          <h2>SEO Settings</h2>
+          <p class="sub">How this page appears in Google search results.</p>
+          <label class="pcx-field">
+            <span>Meta Title</span>
+            <input type="text" id="seoTitle" name="metaTitle" value="<%- escAttr(s.title) %>" data-max="60">
+            <span class="pcx-count" data-for="seoTitle"></span>
+          </label>
+          <label class="pcx-field">
+            <span>Meta Description</span>
+            <textarea id="seoDesc" name="metaDescription" rows="3" data-max="160"><%- escText(s.description) %></textarea>
+            <span class="pcx-count" data-for="seoDesc"></span>
+          </label>
+          <div class="pcx-grid">
+            <label class="pcx-field">
+              <span>Meta Keywords</span>
+              <input type="text" name="metaKeywords" value="<%- escAttr(s.keywords) %>">
+            </label>
+            <label class="pcx-field">
+              <span>Social Share Image URL</span>
+              <input type="text" name="ogImage" value="<%- escAttr(s.ogImage) %>">
+            </label>
+          </div>
+          <div class="pcx-serp">
+            <div class="u">swayogitravels.com<%= page.url === "/" ? "" : page.url %></div>
+            <div class="t" id="serpTitle"></div>
+            <div class="d" id="serpDesc"></div>
+          </div>
+        </section>
+
+        <div class="pcx-actions">
+          <button type="submit" class="pcx-btn pcx-btn-gold"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+          <button type="button" id="pcxResetBtn" class="pcx-btn pcx-btn-ghost"><i class="fa-solid fa-rotate-left"></i> Reset Defaults</button>
+          <a class="pcx-btn pcx-btn-ghost" href="/admin/page-content"><i class="fa-solid fa-arrow-left"></i> Back</a>
+          <a class="pcx-btn pcx-btn-ghost" href="/admin/seo"><i class="fa-solid fa-magnifying-glass-chart"></i> SEO Manager</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var mt = document.getElementById('menuToggle');
+  var sb = document.getElementById('sidebar');
+  if (mt && sb) mt.addEventListener('click', function () { sb.classList.toggle('active'); });
+  var cb = document.getElementById('closeSidebar');
+  if (cb && sb) cb.addEventListener('click', function () { sb.classList.remove('active'); });
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  var uspInput = document.getElementById('uspLines');
+  var uspOut = document.getElementById('uspPreview');
+  function renderUsp() {
+    if (!uspInput || !uspOut) return;
+    uspOut.innerHTML = uspInput.value.split('\n').map(function (line) {
+      line = line.trim();
+      if (!line) return '';
+      var parts = line.split('|');
+      var icon = parts.length > 1 ? parts[0].trim() : 'fa-circle-check';
+      var label = parts.length > 1 ? parts.slice(1).join('|').trim() : line;
+      if (!label) return '';
+      return '<span style="background:#fff;border:1px solid #e4eaf1;border-radius:999px;padding:6px 10px;font-size:12px;"><i class="fa-solid ' + esc(icon) + '"></i> ' + esc(label) + '</span>';
+    }).join('');
+  }
+  if (uspInput) { uspInput.addEventListener('input', renderUsp); renderUsp(); }
+
+  function bindCount(el) {
+    if (!el) return;
+    var max = parseInt(el.getAttribute('data-max'), 10) || 0;
+    var out = document.querySelector('.pcx-count[data-for="' + el.id + '"]');
+    function upd() {
+      var len = el.value.length;
+      if (out) {
+        out.textContent = len + ' / ' + max + ' characters' + (len > max ? ' — please shorten' : '');
+        out.classList.toggle('over', len > max);
+      }
+    }
+    el.addEventListener('input', upd);
+    upd();
+  }
+  var t = document.getElementById('seoTitle');
+  var d = document.getElementById('seoDesc');
+  bindCount(t); bindCount(d);
+  function renderSerp() {
+    var st = document.getElementById('serpTitle');
+    var sd = document.getElementById('serpDesc');
+    if (st && t) st.textContent = t.value || 'Page title preview';
+    if (sd && d) sd.textContent = d.value || 'Meta description preview will appear here.';
+  }
+  if (t) t.addEventListener('input', renderSerp);
+  if (d) d.addEventListener('input', renderSerp);
+  renderSerp();
+
+  var form = document.querySelector('form.pcx-form');
+  var toastHost = document.getElementById('pcSaveToast');
+  var saving = false;
+  function showToast(ok, message) {
+    if (!toastHost) return;
+    toastHost.style.display = 'flex';
+    toastHost.className = 'pcx-toast' + (ok ? '' : ' err');
+    toastHost.innerHTML = '<i class="fa-solid ' + (ok ? 'fa-circle-check' : 'fa-circle-exclamation') + '"></i><span></span>';
+    toastHost.querySelector('span').textContent = message;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function restoreSaveBtn(btn) {
+    if (!btn) return;
+    btn.disabled = false;
+    btn.innerHTML = btn.dataset.prev || '<i class="fa-solid fa-floppy-disk"></i> Save Changes';
+  }
+
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (saving) return;
+      saving = true;
+      var btn = form.querySelector('button[type="submit"]');
+      if (btn) {
+        btn.disabled = true;
+        btn.dataset.prev = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+      }
+
+      // Use multipart ONLY when a file is selected. Otherwise use urlencoded
+      // (this is the path that reliably writes hero_json into MySQL).
+      var hasFiles = false;
+      try {
+        var fileInputs = form.querySelectorAll('input[type="file"]');
+        for (var i = 0; i < fileInputs.length; i++) {
+          if (fileInputs[i].files && fileInputs[i].files.length) {
+            hasFiles = true;
+            break;
+          }
+        }
+      } catch (errFiles) { hasFiles = false; }
+
+      var url = form.action + (form.action.indexOf('?') >= 0 ? '&' : '?') + 'ajax=1';
+      var opts = {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest'
+        }
+      };
+      if (hasFiles) {
+        opts.body = new FormData(form);
+      } else {
+        opts.body = new URLSearchParams(new FormData(form));
+        opts.headers['Content-Type'] = 'application/x-www-form-urlencoded;charset=UTF-8';
+      }
+
+      fetch(url, opts)
+        .then(function (r) {
+          return r.json().then(function (data) {
+            return { ok: r.ok, status: r.status, data: data };
+          }).catch(function () {
+            return { ok: false, status: r.status, data: { message: 'Unexpected server response. Please log in again.' } };
+          });
+        })
+        .then(function (res) {
+          if (res.status === 401) {
+            showToast(false, 'Your session expired. Please log in again.');
+            restoreSaveBtn(btn);
+            saving = false;
+            setTimeout(function () { window.location.href = '/admin?next=' + encodeURIComponent(window.location.pathname); }, 1200);
+            return;
+          }
+          if (res.ok && res.data && res.data.success) {
+            var okMsg = res.data.message || 'Page content updated successfully.';
+            if (res.data.verified && res.data.verified.title) {
+              okMsg = 'Saved to SQL: "' + res.data.verified.title + '"';
+            }
+            showToast(true, okMsg);
+            if (res.data.storage) {
+              var lab = document.getElementById('pcxStorageLabel');
+              var pth = document.getElementById('pcxStoragePath');
+              if (lab) lab.textContent = res.data.storage.label || res.data.storage.mode || '';
+              if (pth && res.data.storage.path) pth.textContent = res.data.storage.path;
+            }
+            setTimeout(function () {
+              window.location.href = window.location.pathname + '?saved=1&t=' + Date.now();
+            }, 700);
+          } else {
+            showToast(false, (res.data && res.data.message) || 'Failed to update page content.');
+            restoreSaveBtn(btn);
+            saving = false;
+          }
+        })
+        .catch(function () {
+          showToast(false, 'Network error while saving. Please try again.');
+          restoreSaveBtn(btn);
+          saving = false;
+        });
+    });
+  }
+
+  var resetBtn = document.getElementById('pcxResetBtn');
+  if (resetBtn && form) {
+    resetBtn.addEventListener('click', function () {
+      if (!window.confirm('Reset this page to default banner/USP/CTA text?')) return;
+      resetBtn.disabled = true;
+      fetch(form.action.replace(/\/?$/, '') + '/reset?ajax=1', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data && data.success) {
+            showToast(true, data.message || 'Reset done.');
+            setTimeout(function () { window.location.reload(); }, 600);
+          } else {
+            showToast(false, (data && data.message) || 'Reset failed.');
+            resetBtn.disabled = false;
+          }
+        })
+        .catch(function () {
+          showToast(false, 'Network error while resetting.');
+          resetBtn.disabled = false;
+        });
+    });
+  }
+})();
+</script>
+</body>
+</html>

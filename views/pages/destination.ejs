@@ -1,0 +1,98 @@
+<% layout('/layouts/boilerplate.ejs') -%>
+<link rel="stylesheet" href="/css/tours-2026.css?v=20260811fix2">
+<link rel="stylesheet" href="/css/destination-2026.css?v=20260811fix2">
+<link rel="stylesheet" href="/css/home-2026.css?v=20260811fix2">
+
+<%
+  var locName = (location && location.name) ? location.name : "Destination";
+  var count = typeof packageCount === "number" ? packageCount : ((tours && tours.length) ? tours.length : 0);
+  var intro = (typeof destinationIntro === "string" && destinationIntro) ? destinationIntro :
+    ("Explore " + locName + " tour packages. Browse currently listed packages for this destination.");
+  var locType = (location && (location.type || location.location_type)) ? String(location.type || location.location_type) : "";
+  var homeReviews = (typeof reviews !== "undefined" && reviews && reviews.length) ? reviews : [];
+%>
+
+<section class="sy-dest-landing">
+  <header class="sy-dest-hero sy-dest-hero--compact" style="background-image:url('<%= heroImage %>')">
+    <div class="sy-dest-hero__overlay">
+      <div class="sy-dest-hero__inner">
+        <nav class="sy-dest-crumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span>/</span>
+          <a href="/tour">Tours</a>
+          <span>/</span>
+          <span><%= locName %></span>
+        </nav>
+        <p class="sy-dest-kicker"><%= locType ? (locType + " Destination") : "Tour Destination" %></p>
+        <h1><%= locName %> Tour Packages</h1>
+        <p class="sy-dest-sub"><%= intro %></p>
+        <div class="sy-dest-meta" aria-label="Destination summary">
+          <span><i class="fa-solid fa-suitcase" aria-hidden="true"></i> <%= count %> Package<%= count === 1 ? "" : "s" %></span>
+          <a class="sy-dest-meta__cta" href="#sy-dest-packages">View packages</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="sy-dest-body">
+    <div class="sy-dest-head" id="sy-dest-packages">
+      <h2>All <%= locName %> Packages</h2>
+      <a href="/tour" class="sy-dest-all-link">All destinations →</a>
+    </div>
+
+    <% if (tours && tours.length) { %>
+      <div class="travel-grid sy-dest-grid sy-tours">
+        <%- include('../partials/tourCards', { tours: tours }) %>
+      </div>
+    <% } else { %>
+      <div class="sy-dest-empty">
+        <h3>No packages listed for <%= locName %> yet</h3>
+        <p>Please check back soon, or browse other destinations and categories.</p>
+        <a href="/tour">Browse all tours</a>
+      </div>
+    <% } %>
+
+    <% if (homeReviews.length) { %>
+    <section class="sy-section sy-section--soft sy-dest-reviews" aria-label="Traveller reviews">
+      <div class="sy-title sy-title--center">
+        <h2>What Travellers Say</h2>
+        <p>Google &amp; guest reviews</p>
+      </div>
+      <div class="sy-review-grid">
+        <% homeReviews.slice(0, 3).forEach(function (r) {
+          var stars = Math.max(1, Math.min(5, Number(r.rating) || 5));
+          var img = r.image || ("https://ui-avatars.com/api/?name=" + encodeURIComponent(r.customer_name || "Guest") + "&background=0B1F3A&color=D4AF37");
+        %>
+          <article class="sy-review-card">
+            <div class="sy-stars" aria-label="<%= stars %> out of 5 stars"><% for (var s = 0; s < stars; s++) { %>★<% } %></div>
+            <% if (r.source === "google") { %><p class="sy-review-source">Google review</p><% } %>
+            <p>“<%= r.review %>”</p>
+            <div class="sy-review-card__user">
+              <img src="<%= img %>" alt="<%= r.customer_name %>">
+              <div>
+                <strong><%= r.customer_name %></strong>
+                <span><%= r.destination || (r.source === "google" ? "Google Review" : "Traveller") %></span>
+              </div>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    </section>
+    <% } %>
+
+    <aside class="sy-dest-cta" aria-label="Plan your trip">
+      <div>
+        <h2>Planning a trip to <%= locName %>?</h2>
+        <p>Tell us your dates and group size — our team will help you shortlist the right package.</p>
+      </div>
+      <div class="sy-dest-cta__actions">
+        <a class="sy-dest-btn sy-dest-btn--gold" href="/contact">Get a free quote</a>
+        <a class="sy-dest-btn sy-dest-btn--outline" href="/tour">Browse all packages</a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<% if (typeof jsonLd !== "undefined" && jsonLd) { %>
+<script type="application/ld+json"><%- JSON.stringify(jsonLd) %></script>
+<% } %>

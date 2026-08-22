@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ratings</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- SWAYOGI ADMIN 2026 THEME -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link rel="stylesheet" href="/public/css/admin-2026.css?v=20260810step10">
+</head>
+
+<body>
+      <!-- MAIN CONTAINER -->
+<div class="admin-container">
+
+  <!-- SIDEBAR -->
+        <%- include("../includes/admin-sidebar.ejs", { adminPage: "reviews" }) %>
+
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <!-- NAVBAR -->
+    <%- include("../includes/admin-topbar.ejs", { topbarTitle: "Ratings" }) %>
+
+
+            <div class="content">
+
+                <!-- TOP BAR -->
+                <div class="top-bar">
+                    <h2>All Rating</h2>
+
+                    <div class="actions">
+                        <div class="search-box">
+                            <input type="text" placeholder="Search..." />
+                            <button>🔍</button>
+                        </div>
+
+                        <button class="add-btn">+ Add New</button>
+                    </div>
+                </div>
+
+                <!-- TABLE -->
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Type</th>
+                                <th>Plan</th>
+                                <th>Rating</th>
+                                <th>Review</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                              <td>Not found</td>
+
+                            </tr>
+
+                           
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+</body>
+
+</html>

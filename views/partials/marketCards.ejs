@@ -1,0 +1,54 @@
+<% if (tours && tours.length) { %>
+  <% tours.forEach(function (tour, idx) {
+    var badges = ["Best Seller", "Honeymoon Special", "Popular", "Luxury"];
+    var badge = tour.badge || (tour.is_top_selling ? "Best Seller" : badges[idx % 4]);
+    var rawDays = tour.days;
+    var daysNum = parseInt(String(rawDays == null ? "" : rawDays).replace(/[^\d].*$/, ""), 10);
+    if (!Number.isFinite(daysNum) || daysNum < 1) daysNum = 1;
+    var nights = Math.max(daysNum - 1, 0);
+    var durationLabel = (typeof rawDays === "string" && /day|night/i.test(rawDays))
+      ? String(rawDays).trim()
+      : (nights + "N/" + daysNum + "D");
+  %>
+    <article class="mk-card">
+      <div class="mk-card__media">
+        <span class="mk-badge mk-badge--<%= idx % 4 %>"><%= badge %></span>
+        <a href="/tour/<%= tour.id %>">
+          <img src="/uploads/<%= tour.image1 %>" alt="<%= tour.title %>" loading="lazy"
+               onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1488085061387-422e58bd4a48?auto=format&fit=crop&w=800&q=80';">
+        </a>
+      </div>
+      <div class="mk-card__body">
+        <div class="mk-card__top">
+          <h3><%= tour.title %></h3>
+          <span class="mk-dur"><%= durationLabel %></span>
+        </div>
+        <p class="mk-places"><%= tour.location_name || "Popular Destination" %></p>
+        <div class="mk-incs">
+          <span title="Flights"><i class="fa-solid fa-plane"></i></span>
+          <span title="Hotel"><i class="fa-solid fa-hotel"></i></span>
+          <span title="Meals"><i class="fa-solid fa-utensils"></i></span>
+          <span title="Transfers"><i class="fa-solid fa-car"></i></span>
+          <span title="Sightseeing"><i class="fa-solid fa-binoculars"></i></span>
+        </div>
+        <div class="mk-card__foot">
+          <div class="mk-price">
+            <small>From</small>
+            <strong>₹<%= Number(tour.price).toLocaleString("en-IN") %></strong>
+            <em>per person</em>
+          </div>
+          <div class="mk-card__actions">
+            <a href="/tour/<%= tour.id %>" class="mk-btn mk-btn--ghost-dark">View Details</a>
+            <a href="/tour/<%= tour.id %>" class="mk-btn mk-btn--gold">Book Now</a>
+          </div>
+        </div>
+      </div>
+    </article>
+  <% }) %>
+<% } else { %>
+  <div class="mk-empty">
+    <h3>No packages found</h3>
+    <p>Contact our travel expert for custom packages.</p>
+    <a href="/contact" class="mk-btn mk-btn--gold">Talk to Expert</a>
+  </div>
+<% } %>

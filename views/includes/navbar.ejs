@@ -1,0 +1,65 @@
+<%
+  var current = typeof currentPage !== "undefined" ? currentPage : "";
+  var s = (typeof site !== "undefined" && site) ? site : {};
+  var siteName = s.siteName || "Swayogi Travels";
+  var logoSrc = s.logo || "/images/logo.png";
+  var phoneTel = s.phoneTel || "";
+  var phoneDisplay = s.phoneDisplay || "";
+  var waUrl = s.whatsappUrl || "";
+%>
+
+<header class="topbar" aria-hidden="true"></header>
+
+<nav class="navbar sy-nav" id="navbar">
+  <div class="sy-nav__inner">
+    <a class="sy-nav__logo" href="/" aria-label="<%= siteName %> Home">
+      <img src="<%= logoSrc %>" alt="<%= siteName %>"
+           onerror="this.onerror=null;this.src='/images/logo.png';">
+    </a>
+
+    <ul class="sy-nav__links">
+      <li><a href="/" class="<%= current === 'home' ? 'is-active' : '' %>">Home</a></li>
+      <li><a href="/domestic" class="<%= current === 'domestic' ? 'is-active' : '' %>">Domestic Tours</a></li>
+      <li><a href="/international" class="<%= current === 'international' ? 'is-active' : '' %>">International Tours</a></li>
+      <li><a href="/honeymoon" class="<%= current === 'honeymoon' ? 'is-active' : '' %>">Honeymoon</a></li>
+      <li><a href="/blog" class="<%= current === 'blog' ? 'is-active' : '' %>">Blog</a></li>
+      <li><a href="/about-us" class="<%= current === 'about' ? 'is-active' : '' %>">About Us</a></li>
+      <li><a href="/contact" class="<%= current === 'contactus' ? 'is-active' : '' %>">Contact Us</a></li>
+    </ul>
+
+    <div class="sy-nav__actions">
+      <% if (phoneTel && phoneDisplay) { %>
+        <a href="tel:<%= phoneTel %>" class="sy-nav__phone">
+          <i class="fa-solid fa-phone"></i>
+          <span><%= phoneDisplay %></span>
+        </a>
+      <% } %>
+      <% if (waUrl) { %>
+        <a href="<%= waUrl %>" class="sy-nav__wa" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+          <i class="fa-brands fa-whatsapp"></i>
+        </a>
+      <% } %>
+      <a href="/contact" class="sy-nav__cta">Plan My Trip <i class="fa-solid fa-arrow-right"></i></a>
+      <button type="button" class="sy-nav__toggle" aria-label="Open menu">☰</button>
+    </div>
+  </div>
+</nav>
+
+<script>
+  (function () {
+    var toggle = document.querySelector(".sy-nav__toggle");
+    var links = document.querySelector(".sy-nav__links");
+    var navbar = document.querySelector("nav.navbar");
+    if (toggle && links) {
+      toggle.addEventListener("click", function () {
+        links.classList.toggle("is-open");
+      });
+    }
+    if (navbar) {
+      window.addEventListener("scroll", function () {
+        if (window.scrollY > 40) navbar.classList.add("is-scrolled");
+        else navbar.classList.remove("is-scrolled");
+      });
+    }
+  })();
+</script>

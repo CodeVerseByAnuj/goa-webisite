@@ -1,0 +1,152 @@
+<% layout('/layouts/boilerplate.ejs') -%>
+<%
+  var nfCode = typeof code !== "undefined" && code ? code : 404;
+  var nfTitle = typeof heading !== "undefined" && heading
+    ? heading
+    : (nfCode === 500 ? "Something went wrong" : "Page not found");
+  var nfText = typeof message !== "undefined" && message
+    ? message
+    : (nfCode === 500
+        ? "Our team has been notified. Please try again in a moment."
+        : "This link may be outdated or the package was removed. Browse trips from the menu below.");
+%>
+
+<style>
+  .nf-wrap {
+    min-height: 62vh;
+    display: grid;
+    place-items: center;
+    padding: 72px 20px 60px;
+    background:
+      radial-gradient(1000px 420px at 50% -10%, rgba(11, 31, 58, 0.07), transparent 70%),
+      #fff;
+  }
+
+  .nf-box {
+    width: min(660px, 100%);
+    text-align: center;
+  }
+
+  .nf-code {
+    font-family: "Playfair Display", serif;
+    font-size: clamp(64px, 13vw, 118px);
+    line-height: 1;
+    color: #0b1f3a;
+    margin: 0;
+    letter-spacing: 2px;
+  }
+
+  .nf-code span {
+    color: #d4af37;
+  }
+
+  .nf-rule {
+    width: 62px;
+    height: 3px;
+    border-radius: 3px;
+    background: #d4af37;
+    margin: 18px auto 22px;
+  }
+
+  .nf-box h2 {
+    font-family: "Playfair Display", serif;
+    font-size: clamp(21px, 3.4vw, 28px);
+    color: #0b1f3a;
+    margin: 0 0 10px;
+  }
+
+  .nf-box p {
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: #5b6a80;
+    margin: 0 auto 26px;
+    max-width: 480px;
+  }
+
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+  }
+
+  .nf-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+
+  .nf-btn--solid {
+    background: linear-gradient(135deg, #0b1f3a 0%, #14304f 100%);
+    color: #fff;
+    box-shadow: 0 14px 28px rgba(11, 31, 58, 0.24);
+  }
+
+  .nf-btn--ghost {
+    border: 1.5px solid rgba(11, 31, 58, 0.18);
+    color: #0b1f3a;
+  }
+
+  .nf-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .nf-links {
+    margin-top: 30px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(11, 31, 58, 0.1);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 26px;
+    justify-content: center;
+  }
+
+  .nf-links a {
+    font-size: 13px;
+    font-weight: 500;
+    color: #0b1f3a;
+    text-decoration: none;
+    opacity: .8;
+  }
+
+  .nf-links a:hover {
+    opacity: 1;
+    color: #d4af37;
+  }
+</style>
+
+<div class="nf-wrap">
+  <div class="nf-box">
+
+    <h1 class="nf-code"><%= String(nfCode).charAt(0) %><span><%= String(nfCode).slice(1) %></span></h1>
+
+    <div class="nf-rule"></div>
+
+    <h2><%= nfTitle %></h2>
+    <p><%= nfText %></p>
+
+    <div class="nf-actions">
+      <a class="nf-btn nf-btn--solid" href="/">
+        <i class="fa-solid fa-house"></i> Go to Home
+      </a>
+      <a class="nf-btn nf-btn--ghost" href="/domestic">
+        <i class="fa-solid fa-suitcase-rolling"></i> Browse Packages
+      </a>
+    </div>
+
+    <div class="nf-links">
+      <a href="/domestic">Domestic Tours</a>
+      <a href="/international">International Tours</a>
+      <a href="/honeymoon">Honeymoon Packages</a>
+      <a href="/blog">Blog</a>
+      <a href="/contact">Contact Us</a>
+    </div>
+
+  </div>
+</div>

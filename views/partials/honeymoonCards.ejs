@@ -1,0 +1,61 @@
+<% if (tours && tours.length) { %>
+  <% tours.forEach(function (tour, idx) {
+    var badges = ["Best Seller", "Popular", "Couple Special", "Luxury"];
+    var badge = tour.badge || (tour.is_top_selling ? "Best Seller" : badges[idx % 4]);
+    var rawDays = tour.days;
+    var daysNum = parseInt(String(rawDays == null ? "" : rawDays).replace(/[^\d].*$/, ""), 10);
+    if (!Number.isFinite(daysNum) || daysNum < 1) daysNum = 1;
+    var nights = Math.max(daysNum - 1, 0);
+    var durationLabel = (typeof rawDays === "string" && /day|night/i.test(rawDays))
+      ? String(rawDays).trim()
+      : (nights + "N/" + daysNum + "D");
+  %>
+    <article class="hm-card">
+      <div class="hm-card__media">
+        <span class="hm-card__badge hm-card__badge--<%= idx % 4 %>"><%= badge %></span>
+        <a href="/tour/<%= tour.id %>">
+          <img src="/uploads/<%= tour.image1 %>" alt="<%= tour.title %>" loading="lazy"
+               onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1518568814500-bf0f8d125f46?auto=format&fit=crop&w=800&q=80';">
+        </a>
+      </div>
+      <div class="hm-card__body">
+        <div class="hm-card__top">
+          <h3><%= tour.title %></h3>
+          <span class="hm-card__rating"><i class="fa-solid fa-star"></i> <%= (Number(tour.rating) || 4.8).toFixed(1) %></span>
+        </div>
+        <p class="hm-card__loc"><i class="fa-solid fa-location-dot"></i> <%= tour.location_name || "Popular Destination" %> · <%= durationLabel %></p>
+        <div class="hm-card__incs">
+          <span title="Hotel"><i class="fa-solid fa-bed"></i></span>
+          <span title="Meals"><i class="fa-solid fa-utensils"></i></span>
+          <span title="Transfers"><i class="fa-solid fa-car"></i></span>
+          <span title="Sightseeing"><i class="fa-solid fa-camera"></i></span>
+          <span title="Romantic"><i class="fa-solid fa-heart"></i></span>
+          <span title="Support"><i class="fa-solid fa-headset"></i></span>
+        </div>
+        <div class="hm-card__foot">
+          <div class="hm-card__price">
+            <small>From</small>
+            <strong>₹<%= Number(tour.price).toLocaleString("en-IN") %></strong>
+            <em>/ per couple</em>
+          </div>
+          <div class="hm-card__actions">
+            <a href="/tour/<%= tour.id %>" class="hm-btn hm-btn--ghost">View Details</a>
+            <% if (typeof site !== "undefined" && site && site.whatsappUrl) { %>
+            <a href="<%= site.whatsappUrl %>?text=<%= encodeURIComponent('Hello ' + (site.siteName || 'Swayogi Travels') + ', I want to enquire about honeymoon package: ' + tour.title) %>"
+               class="hm-btn hm-btn--navy" style="color:#fff !important;background:#0b1f3a !important;" target="_blank" rel="noopener noreferrer">Enquire Now</a>
+            <% } else { %>
+            <a href="/contact" class="hm-btn hm-btn--navy" style="color:#fff !important;background:#0b1f3a !important;">Enquire Now</a>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </article>
+  <% }) %>
+<% } else { %>
+  <div class="hm-empty">
+    <i class="fa-regular fa-heart"></i>
+    <h3>No honeymoon packages found</h3>
+    <p>Talk to our travel expert for a custom romantic getaway.</p>
+    <a href="/contact" class="hm-btn hm-btn--blush">Talk to Expert</a>
+  </div>
+<% } %>

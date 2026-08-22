@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include("../includes/admin-head-plain.ejs", {
+    pageTitle: ((typeof item !== "undefined" && item && item.id) ? "Edit Gallery Image" : "Add Gallery Image") + " · Swayogi Admin"
+  }) %>
+</head>
+<body>
+<div class="admin-container">
+  <%- include("../includes/admin-sidebar.ejs", { adminPage: "gallery" }) %>
+  <div class="main">
+    <%- include("../includes/admin-topbar.ejs", {
+      topbarTitle: (typeof item !== "undefined" && item && item.id) ? "Edit Gallery Image" : "Add Gallery Image"
+    }) %>
+
+    <div class="content pcx-root" style="max-width:760px;">
+      <%
+        var isEdit = typeof item !== "undefined" && item && item.id;
+        var missing = typeof notFound !== "undefined" && notFound;
+        var err = typeof formError !== "undefined" && formError ? formError : null;
+        var fv = typeof formValues !== "undefined" && formValues ? formValues : null;
+        function val(key, fallback) {
+          if (fv && fv[key] != null && String(fv[key]) !== "") return fv[key];
+          if (isEdit && item && item[key] != null) return item[key];
+          return fallback == null ? "" : fallback;
+        }
+        function escAttr(v) {
+          return String(v == null ? "" : v)
+            .replace(/&/g, "&amp;")
+            .replace(/"/g, "&quot;")
+            .replace(/</g, "&lt;");
+        }
+        var statusVal = String(val("status", "Active"));
+        var isActive = statusVal.toLowerCase() === "active";
+        var catList = (typeof categories !== "undefined" && categories) ? categories : [];
+      %>
+
+      <div class="pcx-head">
+        <div>
+          <h2><%= isEdit ? "Edit Gallery Image" : "Add Gallery Image" %></h2>
+          <p>Choose a category and upload the photo shown on that page gallery.</p>
+        </div>
+        <a href="/admin/gallery" class="pcx-btn pcx-btn-ghost pcx-btn-sm">← Back</a>
+      </div>
+
+      <% if (missing && !isEdit) { %>
+        <div class="pcx-card" style="text-align:center;padding:28px 20px;">
+          <h2>Gallery image not found.</h2>
+          <p class="sub">The image you tried to edit does not exist or was deleted.</p>
+          <a href="/admin/gallery" class="pcx-btn pcx-btn-main">Back to Gallery</a>
+        </div>
+      <% } else { %>
+
+        <% if (err) { %>
+          <div class="pcx-toast err">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <%= err %>
+          </div>
+        <% } %>
+
+        <div class="pcx-card">
+          <form
+            id="galleryForm"
+            method="POST"
+            enctype="multipart/form-data"
+            action="<%= isEdit ? ('/admin/gallery/' + item.id + '/update') : '/admin/gallery/add' %>"
+            novalidate
+          >
+            <label class="pcx-field">
+              <span>Title / Alt text (optional)</span>
+              <input type="text" name="title" maxlength="255" value="<%= escAttr(val('title', '')) %>" placeholder="Goa beach sunset">
+            </label>
+
+            <label class="pcx-field">
+              <span>Category</span>
+              <select name="category" required>
+                <option value="">Select category</option>
+                <% catList.forEach(function (c) { %>
+                  <option value="<%= c.value %>" <%= String(val('category','')) === c.value ? 'selected' : '' %>><%= c.label %></option>
+                <% }) %>
+              </select>
+            </label>
+
+            <label class="pcx-field">
+              <span>Image <%= isEdit ? "(leave empty to keep current)" : "" %></span>
+              <input type="file" name="galleryImage" accept="image/jpeg,image/png,image/webp,image/gif" <%= isEdit ? "" : "required" %>>
+              <% if (isEdit && item.image) { %>
+                <div style="margin-top:10px;max-width:280px;border-radius:12px;border:1px solid #e4eaf1;overflow:hidden;">
+                  <img src="/uploads/<%= item.image %>" alt="<%= escAttr(item.title || 'Gallery') %>" style="display:block;width:100%;height:auto;">
+                </div>
+              <% } %>
+            </label>
+
+            <div class="pcx-grid">
+              <label class="pcx-field">
+                <span>Status</span>
+                <select name="status">
+                  <option value="Active" <%= isActive ? "selected" : "" %>>Active</option>
+                  <option value="Inactive" <%= !isActive ? "selected" : "" %>>Inactive</option>
+                </select>
+              </label>
+              <label class="pcx-field">
+                <span>Display position</span>
+                <input type="number" name="sort_order" value="<%= escAttr(val('sort_order', 0)) %>" step="1">
+                <small>Lower numbers appear first (1 = first).</small>
+              </label>
+            </div>
+
+            <div class="pcx-actions">
+              <button type="submit" class="pcx-btn pcx-btn-main" id="gallerySubmitBtn">
+                <%= isEdit ? "Update Image" : "Add Image" %>
+              </button>
+              <a href="/admin/gallery" class="pcx-btn pcx-btn-ghost">Cancel</a>
+            </div>
+          </form>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("galleryForm");
+  var btn = document.getElementById("gallerySubmitBtn");
+  var submitting = false;
+  var isEdit = <%= (typeof item !== "undefined" && item && item.id) ? "true" : "false" %>;
+
+  if (form && btn) {
+    form.addEventListener("submit", function (e) {
+      if (submitting) {
+        e.preventDefault();
+        return;
+      }
+      var category = (form.querySelector('[name="category"]') || {}).value || "";
+      var fileInput = form.querySelector('[name="galleryImage"]');
+      if (!category) {
+        e.preventDefault();
+        alert("Please select a category.");
+        return;
+      }
+      if (!isEdit && fileInput && !fileInput.files.length) {
+        e.preventDefault();
+        alert("Gallery image is required.");
+        return;
+      }
+      submitting = true;
+      btn.disabled = true;
+      btn.innerHTML = isEdit
+        ? '<i class="fa-solid fa-spinner fa-spin"></i> Updating...'
+        : '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+    });
+  }
+
+  var sidebar = document.getElementById("sidebar");
+  var menuToggle = document.getElementById("menuToggle");
+  var closeSidebar = document.getElementById("closeSidebar");
+  if (menuToggle && sidebar) menuToggle.onclick = function () { sidebar.classList.add("active"); };
+  if (closeSidebar && sidebar) closeSidebar.onclick = function () { sidebar.classList.remove("active"); };
+})();
+</script>
+</body>
+</html>

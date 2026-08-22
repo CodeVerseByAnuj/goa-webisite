@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link rel="stylesheet" href="/public/css/admin-2026.css?v=20260810step10">
+</head>
+<body>
+<%
+    var loginError = typeof error !== "undefined" && error ? error : "";
+    var loginUser = typeof username !== "undefined" && username ? username : "";
+    var loginNext = typeof next !== "undefined" && next ? next : "";
+%>
+
+    <div class="admin-auth-wrapper">
+        <div class="admin-auth-card">
+            <div class="admin-auth-header">
+                <h2>Welcome to Swayogi Travels</h2>
+                <p>Admin Login to Dashboard</p>
+            </div>
+
+            <% if (loginError) { %>
+                <div class="admin-auth-error" role="alert">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span><%= loginError %></span>
+                </div>
+            <% } else if (loginNext) { %>
+                <div class="admin-auth-note">
+                    <i class="fa-solid fa-lock"></i>
+                    <span>Please log in to view this page.</span>
+                </div>
+            <% } %>
+
+            <form action="/login" method="POST" autocomplete="off">
+                <input type="hidden" name="next" value="<%= loginNext %>">
+
+                <div class="admin-input-field">
+                    <label for="adminUsername">Username *</label>
+                    <input type="text" id="adminUsername" name="username"
+                        value="<%= loginUser %>" required autofocus>
+                </div>
+
+                <div class="admin-input-field">
+                    <label for="adminPassword">Password *</label>
+                    <div class="admin-pass-wrap">
+                        <input type="password" id="adminPassword" name="password" required>
+                        <button type="button" class="admin-pass-toggle" aria-label="Show password">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="admin-login-btn">LOGIN</button>
+            </form>
+        </div>
+    </div>
+
+<script>
+    (function () {
+        var btn = document.querySelector(".admin-pass-toggle");
+        var field = document.getElementById("adminPassword");
+        if (!btn || !field) return;
+        btn.addEventListener("click", function () {
+            var show = field.type === "password";
+            field.type = show ? "text" : "password";
+            btn.innerHTML = show
+                ? '<i class="fa-solid fa-eye-slash"></i>'
+                : '<i class="fa-solid fa-eye"></i>';
+        });
+    })();
+</script>
+</body>
+</html>

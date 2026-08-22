@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+<!-- SWAYOGI ADMIN 2026 THEME -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link rel="stylesheet" href="/public/css/admin-2026.css?v=20260810step10">
+</head>
+<body>
+    <!-- MAIN CONTAINER -->
+<div class="admin-container">
+
+  <!-- SIDEBAR -->
+        <%- include("../includes/admin-sidebar.ejs", { adminPage: "reviews" }) %>
+
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <!-- NAVBAR -->
+    <%- include("../includes/admin-topbar.ejs", { topbarTitle: "Edit Review" }) %>
+
+
+<div class="cms-container">
+
+    <!-- Header -->
+    <div class="cms-header">
+
+        <div>
+            <h2>Edit Review</h2>
+            <p>Update customer review details</p>
+        </div>
+
+        <div>
+            <a href="/admin/reviews" class="back-btn">
+                ← Back
+            </a>
+        </div>
+
+    </div>
+
+    <!-- Form Card -->
+    <div class="cms-card">
+
+        <form
+            action="/admin/reviews/edit/<%= review.id %>"
+            method="POST"
+            enctype="multipart/form-data"
+            class="review-form">
+
+            <div class="form-grid">
+
+                <!-- Customer Name -->
+                <div class="form-group">
+                    <label>Customer Name</label>
+
+                    <input
+                        type="text"
+                        name="customer_name"
+                        value="<%= review.customer_name %>"
+                        required>
+                </div>
+
+                <!-- Destination -->
+                <div class="form-group">
+
+                    <label>Destination</label>
+
+                    <input
+                        type="text"
+                        name="destination"
+                        value="<%= review.destination %>"
+                        required>
+
+                </div>
+
+                <!-- Rating -->
+                <div class="form-group">
+
+                    <label>Rating</label>
+
+                    <select name="rating">
+
+                        <option value="5" <%= review.rating==5 ? "selected" : "" %>>
+                            ★★★★★
+                        </option>
+
+                        <option value="4" <%= review.rating==4 ? "selected" : "" %>>
+                            ★★★★☆
+                        </option>
+
+                        <option value="3" <%= review.rating==3 ? "selected" : "" %>>
+                            ★★★☆☆
+                        </option>
+
+                        <option value="2" <%= review.rating==2 ? "selected" : "" %>>
+                            ★★☆☆☆
+                        </option>
+
+                        <option value="1" <%= review.rating==1 ? "selected" : "" %>>
+                            ★☆☆☆☆
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <!-- Status -->
+                <div class="form-group">
+
+                    <label>Status</label>
+
+                    <select name="status">
+
+                        <option
+                            value="Enable"
+                            <%= review.status=="Enable" ? "selected" : "" %>>
+
+                            Enable
+
+                        </option>
+
+                        <option
+                            value="Disable"
+                            <%= review.status=="Disable" ? "selected" : "" %>>
+
+                            Disable
+
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <!-- Current Image -->
+                <div class="form-group full-width">
+
+                    <label>Current Image</label>
+
+                    <div class="image-preview">
+
+                        <img
+                            src="/uploads/<%= review.image %>"
+                            alt="Review Image">
+
+                    </div>
+
+                </div>
+
+                <!-- Hidden Image -->
+                <input
+                    type="hidden"
+                    name="oldImage"
+                    value="<%= review.image %>">
+
+                <!-- Upload New Image -->
+                <div class="form-group full-width">
+
+                    <label>Upload New Image</label>
+
+                    <input
+                        type="file"
+                        name="reviewImage">
+
+                </div>
+
+                <!-- Review -->
+                <div class="form-group full-width">
+
+                    <label>Review</label>
+
+                    <textarea
+                        name="review"
+                        rows="6"><%= review.review %></textarea>
+
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+
+                <button
+                    type="submit"
+                    class="save-btn">
+
+                    Update Review
+
+                </button>
+
+                <a
+                    href="/admin/reviews"
+                    class="cancel-btn">
+
+                    Cancel
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+</body>
+</html>

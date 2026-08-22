@@ -1,0 +1,129 @@
+<%
+  var s = (typeof site !== "undefined" && site) ? site : {};
+  var siteName = s.siteName || "Swayogi Travels";
+  var logoSrc = s.logo || "/images/logo.png";
+  var footerText = s.footerText || "Crafting unforgettable journeys across India and the world — domestic, international and honeymoon escapes with trusted support.";
+  var copyrightText = s.copyrightText || "Swayogi Travels. All Rights Reserved.";
+  var phoneTel = s.phoneTel || "";
+  var phoneDisplay = s.phoneDisplay || "";
+  var waUrl = s.whatsappUrl || "";
+  var email = s.email || "";
+  var mailto = s.mailto || "";
+  var address = s.address || "";
+  var officeHours = s.officeHours || "";
+%>
+<footer class="sy-footer">
+  <div class="sy-footer__inner">
+
+    <div class="sy-footer__col sy-footer__about">
+      <a href="/" class="sy-footer__logo">
+        <img src="<%= logoSrc %>" alt="<%= siteName %>"
+             onerror="this.onerror=null;this.src='/images/logo.png';">
+      </a>
+      <p><%= footerText %></p>
+      <div class="sy-footer__social">
+        <% if (s.facebookUrl) { %>
+          <a href="<%= s.facebookUrl %>" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook-f"></i></a>
+        <% } %>
+        <% if (s.instagramUrl) { %>
+          <a href="<%= s.instagramUrl %>" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><i class="fab fa-instagram"></i></a>
+        <% } %>
+        <% if (s.youtubeUrl) { %>
+          <a href="<%= s.youtubeUrl %>" aria-label="YouTube" target="_blank" rel="noopener noreferrer"><i class="fab fa-youtube"></i></a>
+        <% } %>
+        <% if (s.twitterUrl) { %>
+          <a href="<%= s.twitterUrl %>" aria-label="Twitter" target="_blank" rel="noopener noreferrer"><i class="fab fa-x-twitter"></i></a>
+        <% } %>
+        <% if (s.linkedinUrl) { %>
+          <a href="<%= s.linkedinUrl %>" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer"><i class="fab fa-linkedin-in"></i></a>
+        <% } %>
+        <% if (waUrl) { %>
+          <a href="<%= waUrl %>" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp"></i></a>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="sy-footer__col">
+      <h3>Quick Links</h3>
+      <ul>
+        <li><a href="/domestic">Domestic Tours</a></li>
+        <li><a href="/international">International Tours</a></li>
+        <li><a href="/honeymoon">Honeymoon Packages</a></li>
+        <li><a href="/gallery">Gallery</a></li>
+        <li><a href="/tour">All Packages</a></li>
+        <li><a href="/blog">Blog</a></li>
+      </ul>
+    </div>
+
+    <div class="sy-footer__col">
+      <h3>Our Services</h3>
+      <ul>
+        <li><a href="/tour">Tour Packages</a></li>
+        <li><a href="/honeymoon">Honeymoon Trips</a></li>
+      </ul>
+    </div>
+
+    <div class="sy-footer__col">
+      <h3>Support</h3>
+      <ul>
+        <li><a href="/about-us">About Us</a></li>
+        <li><a href="/blog">Blog</a></li>
+        <li><a href="/contact">Contact Us</a></li>
+        <li><a href="/terms-conditions">Terms &amp; Conditions</a></li>
+        <li><a href="/privacy-policy">Privacy Policy</a></li>
+      </ul>
+    </div>
+
+    <div class="sy-footer__col sy-footer__contact">
+      <h3>Contact Info</h3>
+      <% if (phoneTel && phoneDisplay) { %>
+        <div class="sy-footer__item">
+          <i class="fas fa-phone"></i>
+          <a href="tel:<%= phoneTel %>"><%= phoneDisplay %></a>
+        </div>
+      <% } %>
+      <% if (mailto && email) { %>
+        <div class="sy-footer__item">
+          <i class="fas fa-envelope"></i>
+          <a href="<%= mailto %>"><%= email %></a>
+        </div>
+      <% } %>
+      <% if (address) { %>
+        <div class="sy-footer__item">
+          <i class="fas fa-map-marker-alt"></i>
+          <span><%= address %></span>
+        </div>
+      <% } %>
+      <% if (officeHours) { %>
+        <div class="sy-footer__item">
+          <i class="far fa-clock"></i>
+          <span><%- String(officeHours).replace(/\n/g, "<br>") %></span>
+        </div>
+      <% } %>
+    </div>
+
+  </div>
+
+  <div class="sy-footer__bottom">
+    <div class="sy-footer__bottom-inner">
+      <p>© <%= new Date().getFullYear() %> <%= copyrightText %></p>
+      <div class="sy-footer__pay" aria-label="Payment methods">
+        <span class="sy-pay sy-pay--visa" title="Visa"><i class="fa-brands fa-cc-visa" aria-hidden="true"></i><span>Visa</span></span>
+        <span class="sy-pay sy-pay--mc" title="Mastercard"><i class="fa-brands fa-cc-mastercard" aria-hidden="true"></i><span>Mastercard</span></span>
+        <span class="sy-pay sy-pay--rupay" title="RuPay">
+          <svg viewBox="0 0 48 32" aria-hidden="true" focusable="false"><rect width="48" height="32" rx="4" fill="#0b5cab"/><text x="24" y="21" text-anchor="middle" fill="#fff" font-size="11" font-family="Arial,sans-serif" font-weight="700">RuPay</text></svg>
+          <span>RuPay</span>
+        </span>
+        <span class="sy-pay sy-pay--upi" title="UPI">
+          <svg viewBox="0 0 64 32" aria-hidden="true" focusable="false">
+            <rect width="64" height="32" rx="5" fill="#fff"/>
+            <path d="M8 7h8l8 9-8 9H8l8-9z" fill="#f58220"/>
+            <path d="M17 7h8l8 9-8 9h-8l8-9z" fill="#128c4a"/>
+            <text x="47" y="21" text-anchor="middle" fill="#152238" font-size="12" font-family="Arial,sans-serif" font-style="italic" font-weight="700">UPI</text>
+          </svg>
+          <span>UPI</span>
+        </span>
+      </div>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,334 @@
+{
+  "blog": {
+    "seo": {
+      "title": "Travel Blog | Guides & Tips – Swayogi Travels",
+      "description": "Destination guides, travel tips and honeymoon inspiration from Swayogi Travels experts.",
+      "keywords": "travel blog, destination guides, travel tips india",
+      "ogImage": "",
+      "slug": "",
+      "canonical": "",
+      "ogTitle": "",
+      "ogDescription": "",
+      "robots": "index, follow"
+    },
+    "hero": {
+      "backgroundImage": "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=2000&q=85",
+      "eyebrow": "Travel Stories",
+      "title": "Swayogi",
+      "titleAccent": "Travel Blog",
+      "subtitle": "Guides, destination tips and honeymoon inspiration from our travel experts.",
+      "primaryLabel": "",
+      "primaryLink": "",
+      "secondaryLabel": "",
+      "secondaryLink": ""
+    },
+    "usp": [],
+    "cta": {
+      "backgroundImage": "",
+      "title": "",
+      "subtitle": ""
+    }
+  },
+  "contact": {
+    "seo": {
+      "title": "Contact Swayogi Travels | Talk to a Travel Expert",
+      "description": "Call or WhatsApp Swayogi Travels for domestic, international, honeymoon packages and visa assistance. New Delhi based travel experts.",
+      "keywords": "contact travel agency, swayogi travels contact, travel expert delhi",
+      "ogImage": "",
+      "slug": "",
+      "canonical": "",
+      "ogTitle": "",
+      "ogDescription": "",
+      "robots": "index, follow"
+    },
+    "hero": {
+      "backgroundImage": "/uploads/1786981166179-112884955.png",
+      "eyebrow": "We're Here For You",
+      "title": "Let's Plan Your",
+      "titleAccent": "Perfect Journey",
+      "subtitle": "Have questions or need assistance?           Our travel experts are ready to help you 24/7.",
+      "primaryLabel": "",
+      "primaryLink": "",
+      "secondaryLabel": "",
+      "secondaryLink": ""
+    },
+    "usp": [
+      {
+        "icon": "fa-headset",
+        "label": "24×7 Support"
+      },
+      {
+        "icon": "fa-tags",
+        "label": "Best Price"
+      },
+      {
+        "icon": "fa-shield-halved",
+        "label": "Trusted Experts"
+      },
+      {
+        "icon": "fa-plane",
+        "label": "Custom Holidays"
+      }
+    ],
+    "cta": {
+      "backgroundImage": "",
+      "title": "Need Immediate help ?",
+      "subtitle": "Our travel experts are just a call away!"
+    }
+  },
+  "domestic": {
+    "seo": {
+      "title": "Domestic Tour Packages in India | Swayogi Travels",
+      "description": "Explore Kashmir, Kerala, Goa, Rajasthan, Leh Ladakh and Andaman holiday packages with verified hotels and easy EMI options.",
+      "keywords": "domestic tour packages, india holidays, kashmir package, kerala package, goa package",
+      "ogImage": "",
+      "slug": "",
+      "canonical": "",
+      "ogTitle": "",
+      "ogDescription": "",
+      "robots": "index, follow"
+    },
+    "hero": {
+      "backgroundImage": "/uploads/1786976131842-38768537.png",
+      "eyebrow": "Explore Incredible India 🇮🇳",
+      "title": "Domestic Tour Packages",
+      "titleAccent": "for Unforgettable Indian Holidays",
+      "subtitle": "Discover India's most beautiful destinations with customized holiday packages designed around your budget, travel style and interests.",
+      "primaryLabel": "Explore Domestic Packages →",
+      "primaryLink": "#mkPackages",
+      "secondaryLabel": "Talk to a Travel Expert",
+      "secondaryLink": "/contact"
+    },
+    "usp": [
+      {
+        "icon": "fa-tags",
+        "label": "Best Price Guarantee"
+      },
+      {
+        "icon": "fa-hotel",
+        "label": "Handpicked Hotels"
+      },
+      {
+        "icon": "fa-route",
+        "label": "Customised Itineraries"
+      },
+      {
+        "icon": "fa-user-tie",
+        "label": "Expert Travel Guidance"
+      },
+      {
+        "icon": "fa-lock",
+        "label": "Safe & Secure Booking"
+      },
+      {
+        "icon": "fa-headset",
+        "label": "24/7 Travel Assistance"
+      }
+    ],
+    "cta": {
+      "backgroundImage": "",
+      "title": "Ready to Explore Incredible India?",
+      "subtitle": "Let our travel experts plan the perfect holiday for you."
+    }
+  },
+  "home": {
+    "seo": {
+      "title": "Swayogi Travels – Domestic & International Holiday Packages",
+      "description": "Book handpicked domestic and international holiday packages, honeymoon trips and custom itineraries with Swayogi Travels.",
+      "keywords": "",
+      "ogImage": "",
+      "slug": "",
+      "canonical": "",
+      "ogTitle": "",
+      "ogDescription": "",
+      "robots": "index, follow"
+    },
+    "hero": {
+      "backgroundImage": "/uploads/1786979569698-50204570.png",
+      "eyebrow": "Explore the World with Swayogi",
+      "title": "Your Journey.",
+      "titleAccent": "Our Expertise.",
+      "subtitle": "Discover unforgettable domestic and international holidays with thoughtfully planned packages, handpicked stays and personalized travel experiences all tailored to your budget and travel style.",
+      "primaryLabel": "Explore Packages",
+      "primaryLink": "/tour",
+      "secondaryLabel": "Talk to a Travel Expert",
+      "secondaryLink": "/contact"
+    },
+    "usp": [
+      {
+        "icon": "fa-tags",
+        "label": "Best Price Guarantee"
+      },
+      {
+        "icon": "fa-map-location-dot",
+        "label": "Handpicked Destinations"
+      },
+      {
+        "icon": "fa-headset",
+        "label": "24/7 Customer Support"
+      },
+      {
+        "icon": "fa-shield-halved",
+        "label": "Safe & Secure Bookings"
+      },
+      {
+        "icon": "fa-user-tie",
+        "label": "Expert Travel Guidance"
+      },
+      {
+        "icon": "fa-route",
+        "label": "Customised Itineraries"
+      }
+    ],
+    "cta": {
+      "backgroundImage": "",
+      "title": "Ready to Plan Your Next Adventure?",
+      "subtitle": "Get in touch with our travel experts for a free consultation."
+    }
+  },
+  "honeymoon": {
+    "hero": {
+      "backgroundImage": "https://images.unsplash.com/photo-1518568814500-bf0f8d125f46?auto=format&fit=crop&w=2000&q=85",
+      "eyebrow": "Celebrate Love, Create Memories❤️",
+      "title": "Your Dream Honeymoon",
+      "titleAccent": "Begins Here",
+      "subtitle": "Handcrafted romantic getaways with luxury stays, private transfers, candlelight experiences and memories you'll treasure forever.",
+      "primaryLabel": "Explore Packages",
+      "primaryLink": "#hmPackages",
+      "secondaryLabel": "Talk to a Travel Expert",
+      "secondaryLink": "/contact"
+    },
+    "usp": [
+      {
+        "icon": "fa-heart",
+        "label": "Handpicked Romantic Destinations"
+      },
+      {
+        "icon": "fa-hotel",
+        "label": "Premium Hotels & Private Stays"
+      },
+      {
+        "icon": "fa-fire",
+        "label": "Candlelight Dinner Experiences"
+      },
+      {
+        "icon": "fa-car",
+        "label": "Private Transfers & Sightseeing"
+      },
+      {
+        "icon": "fa-headset",
+        "label": "24×7 Travel Assistance"
+      },
+      {
+        "icon": "fa-shield-halved",
+        "label": "Best Price Guarantee"
+      }
+    ],
+    "cta": {
+      "backgroundImage": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=85",
+      "title": "Let’s Plan the Most Romantic Trip of Your Life",
+      "subtitle": "Get a free quote from Swayogi Travels honeymoon experts."
+    },
+    "seo": {
+      "title": "Honeymoon Packages | Romantic Getaways – Swayogi Travels",
+      "description": "Romantic honeymoon packages with luxury stays, candlelight dinners and private transfers across Goa, Kashmir, Bali and Maldives.",
+      "keywords": "honeymoon packages, romantic getaways, goa honeymoon, bali honeymoon, maldives honeymoon",
+      "ogImage": "",
+      "slug": "",
+      "canonical": "",
+      "ogTitle": "",
+      "ogDescription": "",
+      "robots": "index, follow"
+    }
+  },
+  "international": {
+    "seo": {
+      "title": "International Tour Packages | Swayogi Travels",
+      "description": "Dubai, Thailand, Bali, Maldives, Singapore and Europe holiday packages with expert visa assistance and premium hotels.",
+      "keywords": "international tour packages, dubai package, bali package, maldives holiday, europe tour",
+      "ogImage": "",
+      "slug": "",
+      "canonical": "",
+      "ogTitle": "",
+      "ogDescription": "",
+      "robots": "index, follow"
+    },
+    "hero": {
+      "backgroundImage": "/uploads/1786976907880-966831985.png",
+      "eyebrow": "Explore the World ✈️",
+      "title": "International Tour Packages",
+      "titleAccent": "for Unforgettable Holidays",
+      "subtitle": "Explore the world's most iconic destinations with customized international holiday packages crafted around your budget, travel style and interests.",
+      "primaryLabel": "Explore International Packages →",
+      "primaryLink": "#mkPackages",
+      "secondaryLabel": "☎ Talk to a Travel Expert",
+      "secondaryLink": "/contact"
+    },
+    "usp": [
+      {
+        "icon": "fa-passport",
+        "label": "Expert Visa Assistance"
+      },
+      {
+        "icon": "fa-globe",
+        "label": "International Tour Experts"
+      },
+      {
+        "icon": "fa-hotel",
+        "label": "Premium Hotels"
+      },
+      {
+        "icon": "fa-headset",
+        "label": "Worldwide Support"
+      },
+      {
+        "icon": "fa-shield-halved",
+        "label": "Travel Insurance"
+      },
+      {
+        "icon": "fa-lock",
+        "label": "Secure Booking"
+      }
+    ],
+    "cta": {
+      "backgroundImage": "",
+      "title": "Let's Explore the World Together",
+      "subtitle": "Let our travel experts plan the perfect holiday for you."
+    }
+  },
+  "tours": {
+    "seo": {
+      "title": "All Holiday Packages | Swayogi Travels",
+      "description": "Browse all domestic and international holiday packages by budget, duration and destination.",
+      "keywords": "holiday packages, tour packages india, travel deals",
+      "ogImage": "",
+      "slug": "",
+      "canonical": "",
+      "ogTitle": "",
+      "ogDescription": "",
+      "robots": "index, follow"
+    },
+    "hero": {
+      "backgroundImage": "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=2000&q=85",
+      "eyebrow": "",
+      "title": "All Packages",
+      "titleAccent": "",
+      "subtitle": "",
+      "primaryLabel": "",
+      "primaryLink": "",
+      "secondaryLabel": "",
+      "secondaryLink": ""
+    },
+    "usp": [
+      {
+        "icon": "fa-circle-check",
+        "label": "Test"
+      }
+    ],
+    "cta": {
+      "backgroundImage": "",
+      "title": "",
+      "subtitle": ""
+    }
+  }
+}

@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Tours</title>
+
+    <!-- GOOGLE FONT -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+<!-- SWAYOGI ADMIN 2026 THEME -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link rel="stylesheet" href="/public/css/admin-2026.css?v=20260810step10">
+</head>
+
+<body>
+
+    <div class="admin-container">
+
+        <!-- SIDEBAR -->
+        <!-- SIDEBAR -->
+        <%- include("../includes/admin-sidebar.ejs", { adminPage: "tours" }) %>
+        <!-- MAIN -->
+        <div class="main">
+
+            <!-- NAVBAR -->
+            <%- include("../includes/admin-topbar.ejs", { topbarTitle: "Manage Tours" }) %>
+
+            <!-- CONTENT -->
+            <div class="content">
+
+                <div id="tourToastHost">
+                    <% if (typeof flash !== "undefined" && flash && flash.text) { %>
+                        <div class="ad-toast <%= flash.ok ? '' : 'ad-toast--error' %>">
+                            <i class="fa-solid <%= flash.ok ? 'fa-circle-check' : 'fa-circle-exclamation' %>"></i>
+                            <%= flash.text %>
+                        </div>
+                    <% } %>
+                </div>
+
+                <div class="top-bar">
+
+                    <h2>Manage Tours</h2>
+
+                    <div class="actions">
+
+                        <div class="search-box">
+                            <input type="text" id="tourSearch" placeholder="Search tour name or city...">
+                            <button type="button"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        </div>
+
+                        <button class="add-btn" onclick="openModal()">
+                            + Add Tour
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- TABLE -->
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>S.N.</th>
+                                <th>Image</th>
+                                <th>Tour Name</th>
+                                <th>Location</th>
+                                <th>Price</th>
+                                <th>Days</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% tours.forEach((tour, index)=> { %>
+
+                                <tr data-tour-row="<%= tour.id %>">
+
+                                    <td>
+                                        <%= index + 1 %>
+                                    </td>
+
+                                    <td>
+                                        <% if (tour.image1) { %>
+                                        <img src="/uploads/<%= tour.image1 %>"
+                                             class="tour-img"
+                                             alt="<%= tour.title %>"
+                                             onerror="this.onerror=null;this.src='/images/logo.png';">
+                                        <% } else { %>
+                                        <span class="ad-empty">No image</span>
+                                        <% } %>
+                                    </td>
+
+                                    <td>
+                                        <%= tour.title %>
+                                    </td>
+
+                                    <td>
+                                        <%= tour.location_name || "-" %>
+                                    </td>
+
+                                    <td class="ad-nowrap">₹ <%= tour.price %>
+                                    </td>
+
+                                    <td>
+                                        <%= tour.days %>
+                                    </td>
+
+                                    <%
+                                        var tourStatus = String(tour.status || "Enable");
+                                        var tourLive = tourStatus.toLowerCase() !== "disable";
+                                    %>
+                                    <td>
+                                        <span class="status <%= tourLive ? 'active-status' : 'inactive-status' %>" data-status-label>
+                                            <%= tourLive ? "Enable" : "Disable" %>
+                                        </span>
+                                    </td>
+
+                                    <td>
+
+                                        <div class="action-buttons">
+
+                                            <button type="button" class="edit-btn"
+                                                data-id="<%= tour.id %>"
+                                                onclick="openEditModalById(<%= tour.id %>)">
+                                                Edit
+                                            </button>
+
+                                            <button type="button" class="status-btn"
+                                                data-id="<%= tour.id %>"
+                                                data-busy="0"
+                                                onclick="toggleTourStatus(this)">
+                                                <%= tourLive ? "Disable" : "Enable" %>
+                                            </button>
+
+                                            <button type="button" class="delete-btn"
+                                                data-id="<%= tour.id %>"
+                                                data-busy="0"
+                                                onclick="deleteTour(this)">
+                                                Delete
+                                            </button>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                                <% }) %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ADD MODAL -->
+    <div class="modal" id="tourModal">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h2>Add Tour</h2>
+                <span class="close" onclick="closeModal()">✖</span>
+            </div>
+
+            <form action="/admin/add-tour" method="POST" enctype="multipart/form-data" class="tour-form" id="addTourForm">
+
+                <div class="form-group">
+                    <label>Tour Name</label>
+                    <input type="text" name="title" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Location</label>
+
+                    <select name="location_id" required>
+
+                        <option value="">Select Location</option>
+
+                        <% locations.forEach(location=> { %>
+
+                            <option value="<%= location.id %>">
+                                <%= location.name %>
+                            </option>
+
+                            <% }) %>
+
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Price</label>
+                    <input type="text" name="price" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Days</label>
+                    <input type="text" name="days" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea name="description"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Main Image</label>
+                    <input type="file" name="image1" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Small Image 1</label>
+                    <input type="file" name="image2" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Small Image 2</label>
+                    <input type="file" name="image3" required>
+                </div>
+                <div class="form-group">
+                    <label>hotel image</label>
+                    <input type="file" name="image4">
+                </div>
+
+                <div class="form-group">
+                    <label>Brochure (PDF)</label>
+                    <input type="file" name="brochure" accept=".pdf">
+                </div>
+
+                <div class="form-group">
+
+                    <label>Rating</label>
+
+                    <input type="number" name="rating" min="0" max="5" step="0.1" placeholder="Enter rating (0 - 5)">
+
+                </div>
+
+                <button type="submit" class="submit-btn" id="addTourSubmitBtn">
+                    Add Tour
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- EDIT MODAL -->
+    <div class="modal" id="editModal">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h2>Update Tour</h2>
+                <span class="close" onclick="closeEditModal()">✖</span>
+            </div>
+
+            <form action="/admin/update-tour" method="POST" id="editForm" class="tour-form"
+                enctype="multipart/form-data">
+
+                <input type="hidden" name="id" id="editId">
+                <input type="hidden" name="replace_tour_extras" id="replaceTourExtras" value="0">
+                <p id="editLoadStatus" style="margin:0 0 12px;font-size:13px;color:#667c94;">Loading itinerary…</p>
+
+                <div class="form-group">
+                    <label>Tour Name</label>
+                    <input type="text" name="title" id="editTitle" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Location</label>
+                    <select name="location_id" id="editLocation" required>
+                        <option value="">Select Location</option>
+                        <% locations.forEach(function (location) { %>
+                            <option value="<%= location.id %>"><%= location.name %></option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Price</label>
+                    <input type="text" name="price" id="editPrice" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Days</label>
+                    <input type="text" name="days" id="editDays" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Status</label>
+                    <select name="status" id="editStatus">
+                        <option value="Enable">Enable</option>
+                        <option value="Disable">Disable</option>
+                    </select>
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Featured Page Placement</label>
+                    <p style="margin:0 0 8px;font-size:12px;color:#667c94;">Tick the page where this tour should appear in Featured Packages. Position 1 appears first.</p>
+                    <label style="display:inline-flex;gap:6px;align-items:center;margin-right:12px;"><input type="checkbox" name="show_home" id="editShowHome" value="1"> Home</label>
+                    <input type="number" name="feature_order_home" id="editOrderHome" min="1" value="100" style="width:70px;margin-right:14px;">
+                    <label style="display:inline-flex;gap:6px;align-items:center;margin-right:12px;"><input type="checkbox" name="show_domestic" id="editShowDomestic" value="1"> Domestic</label>
+                    <input type="number" name="feature_order_domestic" id="editOrderDomestic" min="1" value="100" style="width:70px;margin-right:14px;">
+                    <label style="display:inline-flex;gap:6px;align-items:center;margin-right:12px;"><input type="checkbox" name="show_international" id="editShowInternational" value="1"> International</label>
+                    <input type="number" name="feature_order_international" id="editOrderInternational" min="1" value="100" style="width:70px;margin-right:14px;">
+                    <label style="display:inline-flex;gap:6px;align-items:center;margin-right:12px;"><input type="checkbox" name="show_honeymoon" id="editShowHoneymoon" value="1"> Honeymoon</label>
+                    <input type="number" name="feature_order_honeymoon" id="editOrderHoneymoon" min="1" value="100" style="width:70px;">
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Description</label>
+                    <textarea name="description" id="editDescription"></textarea>
+                </div>
+
+                <div class="form-group">
+
+                    <label>Image 1</label>
+
+                    <img id="editPreview1" src="" width="120" height="80" style="display:block;
+               margin-bottom:10px;
+               border-radius:8px;
+               object-fit:cover;">
+
+                    <input type="file" name="image1" accept="image/*">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Image 2</label>
+
+                    <img id="editPreview2" src="" width="120" height="80" style="display:block;
+               margin-bottom:10px;
+               border-radius:8px;
+               object-fit:cover;">
+
+                    <input type="file" name="image2" accept="image/*">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Image 3</label>
+
+                    <img id="editPreview3" src="" width="120" height="80" style="display:block;
+               margin-bottom:10px;
+               border-radius:8px;
+               object-fit:cover;">
+
+                    <input type="file" name="image3" accept="image/*">
+
+                </div>
+
+                <div class="form-group full-width">
+
+                    <label>Joining Points</label>
+
+                    <div id="editJoiningPointsContainer">
+                        <!-- Existing joining points yaha load honge -->
+                    </div>
+
+                    <div class="form-group full-width">
+
+                        <label>Itinerary</label>
+
+                        <div id="editItineraryContainer">
+
+                        </div>
+
+                        <button type="button" id="addEditItinerary" class="add-joining-btn">
+
+                            + Add Day
+
+                        </button>
+
+                    </div>
+
+
+
+
+                    <button type="button" id="addEditJoiningPoint" class="add-joining-btn">
+                        + Add Joining Point
+                    </button>
+
+                </div>
+
+                <button type="submit" class="submit-btn" id="editSubmitBtn" disabled>
+                    Update Tour
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        var tourMutating = false;
+        var editLoading = false;
+
+        function showTourToast(ok, message) {
+            var host = document.getElementById("tourToastHost");
+            if (!host) return;
+            host.innerHTML =
+                '<div class="ad-toast ' + (ok ? "" : "ad-toast--error") + '">' +
+                '<i class="fa-solid ' + (ok ? "fa-circle-check" : "fa-circle-exclamation") + '"></i>' +
+                "<span></span></div>";
+            host.querySelector("span").textContent = message || (ok ? "Done." : "Something went wrong. Please try again.");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function parseJsonSafe(r) {
+            return r.json().then(function (data) {
+                return { ok: r.ok, status: r.status, data: data };
+            }).catch(function () {
+                return {
+                    ok: false,
+                    status: r.status,
+                    data: { message: "Something went wrong. Please try again." }
+                };
+            });
+        }
+
+        // ADD MODAL
+        function openModal() {
+            document.getElementById("tourModal").style.display = "flex";
+        }
+
+        function closeModal() {
+            document.getElementById("tourModal").style.display = "none";
+        }
+
+        function escAttr(v) {
+            return String(v == null ? "" : v)
+                .replace(/&/g, "&amp;")
+                .replace(/"/g, "&quot;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+
+        function escText(v) {
+            return String(v == null ? "" : v)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;");
+        }
+
+        function setEditReady(ready, message) {
+            var extras = document.getElementById("replaceTourExtras");
+            var status = document.getElementById("editLoadStatus");
+            var btn = document.getElementById("editSubmitBtn");
+            if (extras) extras.value = ready ? "1" : "0";
+            if (btn) btn.disabled = !ready || tourMutating;
+            if (status) {
+                status.textContent = message || (ready ? "Itinerary loaded. You can update safely." : "Loading itinerary…");
+                status.style.color = ready ? "#15803d" : "#667c94";
+            }
+        }
+
+        function closeEditModal() {
+            document.getElementById("editModal").style.display = "none";
+            editLoading = false;
+            setEditReady(false, "Loading itinerary…");
+        }
+
+        async function openEditModalById(rawId) {
+            var id = parseInt(String(rawId || ""), 10);
+            if (!Number.isFinite(id) || id < 1) {
+                showTourToast(false, "Tour not found.");
+                return;
+            }
+            if (editLoading) return;
+            editLoading = true;
+
+            document.getElementById("editModal").style.display = "flex";
+            document.getElementById("editForm").action = "/admin/update-tour/" + id;
+            document.getElementById("editId").value = String(id);
+            setEditReady(false, "Loading tour…");
+
+            var container = document.getElementById("editJoiningPointsContainer");
+            var itineraryContainer = document.getElementById("editItineraryContainer");
+            container.innerHTML = "";
+            itineraryContainer.innerHTML = "";
+
+            try {
+                var response = await fetch("/admin/tour/" + id + "/edit-data", {
+                    credentials: "same-origin",
+                    headers: { "Accept": "application/json", "X-Requested-With": "XMLHttpRequest" }
+                });
+                var payload = await response.json().catch(function () { return null; });
+
+                if (response.status === 404 || (payload && payload.success === false && /not found/i.test(payload.message || ""))) {
+                    closeEditModal();
+                    showTourToast(false, "Tour not found.");
+                    return;
+                }
+                if (!response.ok || !payload || !payload.success || !payload.tour) {
+                    throw new Error((payload && payload.message) || "Failed to load tour");
+                }
+
+                // Guard: never populate another tour's form
+                if (parseInt(payload.tour.id, 10) !== id) {
+                    throw new Error("Tour ID mismatch");
+                }
+
+                var tour = payload.tour;
+                document.getElementById("editTitle").value = tour.title || "";
+                document.getElementById("editLocation").value = tour.location_id || "";
+                document.getElementById("editPrice").value = tour.price == null ? "" : tour.price;
+                document.getElementById("editDays").value = tour.days == null ? "" : tour.days;
+                document.getElementById("editDescription").value = tour.description || "";
+                var statusEl = document.getElementById("editStatus");
+                if (statusEl) {
+                    statusEl.value = String(tour.status || "Enable").toLowerCase() === "disable" ? "Disable" : "Enable";
+                }
+                document.getElementById("editShowHome").checked = Number(tour.show_home) === 1;
+                document.getElementById("editShowDomestic").checked = Number(tour.show_domestic) === 1;
+                document.getElementById("editShowInternational").checked = Number(tour.show_international) === 1;
+                document.getElementById("editShowHoneymoon").checked = Number(tour.show_honeymoon) === 1;
+                document.getElementById("editOrderHome").value = tour.feature_order_home || 100;
+                document.getElementById("editOrderDomestic").value = tour.feature_order_domestic || 100;
+                document.getElementById("editOrderInternational").value = tour.feature_order_international || 100;
+                document.getElementById("editOrderHoneymoon").value = tour.feature_order_honeymoon || 100;
+
+                var imgBase = "/uploads/";
+                document.getElementById("editPreview1").src = tour.image1 ? (imgBase + tour.image1) : "";
+                document.getElementById("editPreview2").src = tour.image2 ? (imgBase + tour.image2) : "";
+                document.getElementById("editPreview3").src = tour.image3 ? (imgBase + tour.image3) : "";
+
+                (payload.joiningPoints || []).forEach(function (point) {
+                    var div = document.createElement("div");
+                    div.className = "joining-point-row";
+                    div.innerHTML =
+                        '<input type="text" name="joining_points[]" value="' + escAttr(point.joining_point) + '" placeholder="Enter Joining Point">' +
+                        '<button type="button" class="remove-joining-point">Remove</button>';
+                    container.appendChild(div);
+                });
+
+                (payload.itinerary || []).forEach(function (item) {
+                    var div = document.createElement("div");
+                    div.className = "itinerary-row";
+                    var sgHtml = "";
+                    (item.sightseeing || []).forEach(function (sg) {
+                        sgHtml +=
+                            '<input type="hidden" name="sightseeing_day[]" value="' + escAttr(item.day_number) + '">' +
+                            '<input type="hidden" name="sightseeing_title[]" value="' + escAttr(sg.title) + '">' +
+                            '<input type="hidden" name="sightseeing_description[]" value="' + escAttr(sg.description || "") + '">';
+                    });
+                    div.innerHTML =
+                        '<input type="number" name="day_number[]" value="' + escAttr(item.day_number) + '" placeholder="Day Number" required>' +
+                        '<input type="text" name="day_title[]" value="' + escAttr(item.day_title) + '" placeholder="Day Title" required>' +
+                        '<input type="text" name="transfer_text[]" value="' + escAttr(item.transfer_text || "") + '" placeholder="Transfer">' +
+                        '<input type="text" name="hotel_name[]" value="' + escAttr(item.hotel_name || "") + '" placeholder="Hotel Name">' +
+                        '<textarea name="hotel_desc[]" placeholder="Hotel Description">' + escText(item.hotel_desc || "") + '</textarea>' +
+                        sgHtml +
+                        '<button type="button" class="remove-itinerary">Remove</button>';
+                    itineraryContainer.appendChild(div);
+                });
+
+                setEditReady(
+                    true,
+                    "Loaded " + (payload.joiningPoints || []).length + " joining points · " +
+                    (payload.itinerary || []).length + " days. Safe to update."
+                );
+            } catch (error) {
+                console.error("Error loading tour:", error);
+                setEditReady(false, "Could not load tour. Close and try again — Update is locked to protect your data.");
+                showTourToast(false, "Unable to load the tour. Please try again.");
+            } finally {
+                editLoading = false;
+            }
+        }
+
+        // Deep-link: /admin/tours?edit=ID
+        document.addEventListener("DOMContentLoaded", function () {
+            try {
+                var params = new URLSearchParams(window.location.search);
+                var editId = params.get("edit");
+                if (editId) openEditModalById(editId);
+            } catch (e) { /* ignore */ }
+
+            var addForm = document.getElementById("addTourForm");
+            if (addForm) {
+                addForm.addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    if (tourMutating) return;
+                    tourMutating = true;
+                    var btn = document.getElementById("addTourSubmitBtn");
+                    if (btn) {
+                        btn.disabled = true;
+                        btn.dataset.prev = btn.innerHTML;
+                        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+                    }
+                    fetch(addForm.action + (addForm.action.indexOf("?") >= 0 ? "&" : "?") + "ajax=1", {
+                        method: "POST",
+                        body: new FormData(addForm),
+                        credentials: "same-origin",
+                        headers: { "Accept": "application/json", "X-Requested-With": "XMLHttpRequest" }
+                    })
+                        .then(parseJsonSafe)
+                        .then(function (res) {
+                            if (res.ok && res.data && res.data.success) {
+                                showTourToast(true, res.data.message || "Tour added successfully.");
+                                window.location.href = res.data.redirect || "/admin/tours?saved=added";
+                                return;
+                            }
+                            showTourToast(false, (res.data && res.data.message) || "Unable to save the tour. Please try again.");
+                            if (btn) {
+                                btn.disabled = false;
+                                btn.innerHTML = btn.dataset.prev || "Add Tour";
+                            }
+                            tourMutating = false;
+                        })
+                        .catch(function () {
+                            showTourToast(false, "Something went wrong. Please try again.");
+                            if (btn) {
+                                btn.disabled = false;
+                                btn.innerHTML = btn.dataset.prev || "Add Tour";
+                            }
+                            tourMutating = false;
+                        });
+                });
+            }
+
+            var editForm = document.getElementById("editForm");
+            if (editForm) {
+                editForm.addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    if (tourMutating) return;
+                    var extras = document.getElementById("replaceTourExtras");
+                    if (!extras || extras.value !== "1") {
+                        showTourToast(false, "Tour extras are still loading. Please wait.");
+                        return;
+                    }
+                    var actionId = String(editForm.action || "").split("/").pop();
+                    var hiddenId = document.getElementById("editId").value;
+                    if (!actionId || actionId !== String(hiddenId)) {
+                        showTourToast(false, "Tour not found.");
+                        return;
+                    }
+
+                    tourMutating = true;
+                    var btn = document.getElementById("editSubmitBtn");
+                    if (btn) {
+                        btn.disabled = true;
+                        btn.dataset.prev = btn.innerHTML;
+                        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Updating...';
+                    }
+
+                    fetch(editForm.action + (editForm.action.indexOf("?") >= 0 ? "&" : "?") + "ajax=1", {
+                        method: "POST",
+                        body: new FormData(editForm),
+                        credentials: "same-origin",
+                        headers: { "Accept": "application/json", "X-Requested-With": "XMLHttpRequest" }
+                    })
+                        .then(parseJsonSafe)
+                        .then(function (res) {
+                            if (res.status === 404) {
+                                showTourToast(false, "Tour not found.");
+                                if (btn) {
+                                    btn.disabled = false;
+                                    btn.innerHTML = btn.dataset.prev || "Update Tour";
+                                }
+                                tourMutating = false;
+                                return;
+                            }
+                            if (res.ok && res.data && res.data.success) {
+                                showTourToast(true, res.data.message || "Tour updated successfully.");
+                                window.location.href = res.data.redirect || "/admin/tours?saved=updated";
+                                return;
+                            }
+                            showTourToast(false, (res.data && res.data.message) || "Unable to save the tour. Please try again.");
+                            if (btn) {
+                                btn.disabled = false;
+                                btn.innerHTML = btn.dataset.prev || "Update Tour";
+                            }
+                            tourMutating = false;
+                        })
+                        .catch(function () {
+                            showTourToast(false, "Something went wrong. Please try again.");
+                            if (btn) {
+                                btn.disabled = false;
+                                btn.innerHTML = btn.dataset.prev || "Update Tour";
+                            }
+                            tourMutating = false;
+                        });
+                });
+            }
+        });
+
+        function toggleTourStatus(btn) {
+            if (!btn || btn.getAttribute("data-busy") === "1" || tourMutating) return;
+            var id = btn.getAttribute("data-id");
+            if (!id) {
+                showTourToast(false, "Tour not found.");
+                return;
+            }
+            btn.setAttribute("data-busy", "1");
+            tourMutating = true;
+            btn.dataset.prev = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Updating...';
+
+            fetch("/admin/toggle-tour-status/" + encodeURIComponent(id) + "?ajax=1", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: { "Accept": "application/json", "X-Requested-With": "XMLHttpRequest" }
+            })
+                .then(parseJsonSafe)
+                .then(function (res) {
+                    if (res.ok && res.data && res.data.success) {
+                        showTourToast(true, res.data.message || "Tour status updated successfully.");
+                        window.location.href = "/admin/tours?saved=status&t=" + Date.now();
+                        return;
+                    }
+                    showTourToast(false, (res.data && res.data.message) || "Failed to update tour status.");
+                    btn.disabled = false;
+                    btn.innerHTML = btn.dataset.prev || "Enable";
+                    btn.setAttribute("data-busy", "0");
+                    tourMutating = false;
+                })
+                .catch(function () {
+                    showTourToast(false, "Failed to update tour status.");
+                    btn.disabled = false;
+                    btn.innerHTML = btn.dataset.prev || "Enable";
+                    btn.setAttribute("data-busy", "0");
+                    tourMutating = false;
+                });
+        }
+
+        function deleteTour(btn) {
+            if (!btn || btn.getAttribute("data-busy") === "1" || tourMutating) return;
+            var id = btn.getAttribute("data-id");
+            if (!id) {
+                showTourToast(false, "Tour not found.");
+                return;
+            }
+            if (!window.confirm("Delete this tour? Related itinerary and joining points for this tour will also be removed. Bookings are never deleted.")) {
+                return;
+            }
+
+            btn.setAttribute("data-busy", "1");
+            tourMutating = true;
+            btn.dataset.prev = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Deleting...';
+
+            fetch("/admin/delete-tour/" + encodeURIComponent(id) + "?ajax=1", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: { "Accept": "application/json", "X-Requested-With": "XMLHttpRequest" }
+            })
+                .then(parseJsonSafe)
+                .then(function (res) {
+                    if (res.ok && res.data && res.data.success) {
+                        showTourToast(true, res.data.message || "Tour deleted successfully.");
+                        window.location.href = res.data.redirect || "/admin/tours?saved=deleted";
+                        return;
+                    }
+                    showTourToast(false, (res.data && res.data.message) || "Failed to delete tour.");
+                    btn.disabled = false;
+                    btn.innerHTML = btn.dataset.prev || "Delete";
+                    btn.setAttribute("data-busy", "0");
+                    tourMutating = false;
+                })
+                .catch(function () {
+                    showTourToast(false, "Failed to delete tour.");
+                    btn.disabled = false;
+                    btn.innerHTML = btn.dataset.prev || "Delete";
+                    btn.setAttribute("data-busy", "0");
+                    tourMutating = false;
+                });
+        }
+
+        // CLOSE MODAL OUTSIDE CLICK
+        window.onclick = function (e) {
+            var tourModal = document.getElementById("tourModal");
+            var editModal = document.getElementById("editModal");
+            if (e.target == tourModal) closeModal();
+            if (e.target == editModal) closeEditModal();
+        };
+
+        // ===============================
+        // EDIT TOUR JOINING POINTS
+        // ===============================
+
+        var addEditJoiningPointBtn = document.getElementById("addEditJoiningPoint");
+        var editJoiningPointsContainer = document.getElementById("editJoiningPointsContainer");
+
+        addEditJoiningPointBtn.addEventListener("click", function () {
+            var div = document.createElement("div");
+            div.className = "joining-point-row";
+            div.innerHTML =
+                '<input type="text" name="joining_points[]" placeholder="Enter Joining Point">' +
+                '<button type="button" class="remove-joining-point">Remove</button>';
+            editJoiningPointsContainer.appendChild(div);
+        });
+
+        editJoiningPointsContainer.addEventListener("click", function (e) {
+            if (e.target.classList.contains("remove-joining-point")) {
+                e.target.closest(".joining-point-row").remove();
+            }
+        });
+
+        var addEditItineraryBtn = document.getElementById("addEditItinerary");
+        var editItineraryContainer = document.getElementById("editItineraryContainer");
+
+        addEditItineraryBtn.addEventListener("click", function () {
+            var div = document.createElement("div");
+            div.className = "itinerary-row";
+            div.innerHTML =
+                '<input type="number" name="day_number[]" placeholder="Day Number" required>' +
+                '<input type="text" name="day_title[]" placeholder="Day Title" required>' +
+                '<input type="text" name="transfer_text[]" placeholder="Transfer">' +
+                '<input type="text" name="hotel_name[]" placeholder="Hotel Name">' +
+                '<textarea name="hotel_desc[]" placeholder="Hotel Description"></textarea>' +
+                '<button type="button" class="remove-itinerary">Remove</button>';
+            editItineraryContainer.appendChild(div);
+        });
+
+        editItineraryContainer.addEventListener("click", function (e) {
+            if (e.target.classList.contains("remove-itinerary")) {
+                e.target.closest(".itinerary-row").remove();
+            }
+        });
+
+        document.querySelector('#editForm input[name="image1"]').addEventListener("change", function () {
+            if (this.files[0]) document.getElementById("editPreview1").src = URL.createObjectURL(this.files[0]);
+        });
+        document.querySelector('#editForm input[name="image2"]').addEventListener("change", function () {
+            if (this.files[0]) document.getElementById("editPreview2").src = URL.createObjectURL(this.files[0]);
+        });
+        document.querySelector('#editForm input[name="image3"]').addEventListener("change", function () {
+            if (this.files[0]) document.getElementById("editPreview3").src = URL.createObjectURL(this.files[0]);
+        });
+
+        (function () {
+            var box = document.getElementById("tourSearch");
+            if (!box) return;
+            box.addEventListener("input", function () {
+                var q = this.value.trim().toLowerCase();
+                var rows = document.querySelectorAll(".table-container tbody tr");
+                rows.forEach(function (row) {
+                    row.style.display = !q || row.textContent.toLowerCase().indexOf(q) > -1 ? "" : "none";
+                });
+            });
+        })();
+
+        var mtBtn = document.getElementById("menuToggle");
+        var sbEl = document.getElementById("sidebar");
+        if (mtBtn && sbEl) mtBtn.addEventListener("click", function () { sbEl.classList.toggle("active"); });
+
+    </script>
+
+</body>
+
+</html>

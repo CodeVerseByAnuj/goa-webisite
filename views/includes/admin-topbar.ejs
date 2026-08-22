@@ -1,0 +1,17 @@
+<%
+  var topLabel = (typeof topbarTitle !== "undefined" && topbarTitle) ? topbarTitle : "Website Control Center";
+%>
+<header class="navbar">
+  <div class="left">
+    <button id="menuToggle" type="button" aria-label="Open menu">☰</button>
+    <span class="admin-top-label"><%= topLabel %></span>
+  </div>
+  <div class="right">
+    <a class="ad-btn ad-btn--ghost ad-btn--sm" href="/" target="_blank" rel="noopener">
+      <i class="fa-solid fa-arrow-up-right-from-square"></i> View Website
+    </a>
+    <a class="ad-btn ad-btn--sm" href="/admin/dashboard">
+      <i class="fa-solid fa-gauge-high"></i> Dashboard
+    </a>
+  </div>
+</header>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Callback Leads</title>
+<style>
+    .leads-wrap { padding: 10px 4px 30px; }
+    .leads-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; }
+    .leads-table th, .leads-table td { padding: 12px 14px; border-bottom: 1px solid #eef2f7; text-align: left; font-size: 14px; }
+    .leads-table th { background: #0c315e; color: #fff; font-weight: 600; }
+    .badge-new { background: #ecfdf5; color: #047857; padding: 4px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .empty { padding: 30px; background: #fff; border-radius: 12px; color: #64748b; }
+  </style>
+
+    <!-- SWAYOGI ADMIN 2026 THEME -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link rel="stylesheet" href="/public/css/admin-2026.css?v=20260810step10">
+</head>
+<body>
+<div class="admin-container">
+  <%- include("../includes/admin-sidebar.ejs", { adminPage: "leads" }) %>
+
+  <div class="main">
+    <%- include("../includes/admin-topbar.ejs", { topbarTitle: "Callback Leads" }) %>
+
+    <div class="content leads-wrap">
+      <h2 class="page-title">Callback / Enquiry Leads</h2>
+
+      <% if (!leads || !leads.length) { %>
+        <div class="empty">No leads yet. Callback form submissions will appear here.</div>
+      <% } else { %>
+        <table class="leads-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Mobile</th>
+              <th>Email</th>
+              <th>Tour</th>
+              <th>Source</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% leads.forEach((lead, idx) => { %>
+              <tr>
+                <td><%= leads.length - idx %></td>
+                <td><a href="tel:<%= lead.mobile %>"><%= lead.mobile %></a></td>
+                <td><%= lead.email || "-" %></td>
+                <td><%= lead.tour_name || "-" %></td>
+                <td><%= lead.source || "callback" %></td>
+                <td><span class="badge-new"><%= lead.status || "new" %></span></td>
+                <td><%= lead.created_at ? new Date(lead.created_at).toLocaleString("en-IN") : "-" %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </div>
+  </div>
+</div>
+</body>
+</html>

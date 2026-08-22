@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<%
+  // SEO meta comes from admin → Page Content / SEO Manager
+  var pcAll = typeof pageContent !== "undefined" && pageContent ? pageContent : {};
+  var curKey = typeof currentPage !== "undefined" ? String(currentPage) : "home";
+  var seoKeyMap = {
+    home: "home",
+    domestic: "domestic",
+    international: "international",
+    honeymoon: "honeymoon",
+    contactus: "contact",
+    about: "contact",
+    blog: "blog",
+    tour: "tours",
+    tours: "tours"
+  };
+  var seoData = (pcAll[seoKeyMap[curKey] || "home"] && pcAll[seoKeyMap[curKey] || "home"].seo) || {};
+  if (typeof seoOverride !== "undefined" && seoOverride) {
+    seoData = Object.assign({}, seoData, seoOverride);
+  }
+  var metaTitle = seoData.title || "Swayogi Travels – Your Perfect Travel Partner";
+  var metaDesc = seoData.description || "Handpicked domestic & international holiday packages, honeymoon trips and custom itineraries by Swayogi Travels.";
+  var metaKeywords = seoData.keywords || "";
+  var siteSafe = (typeof site !== "undefined" && site) ? site : {};
+  var ogImage = seoData.ogImage || siteSafe.logo || "/public/images/logo.png";
+  var ogTitle = seoData.ogTitle || metaTitle;
+  var ogDescription = seoData.ogDescription || metaDesc;
+  var robots = seoData.robots || "index, follow";
+  var canonical = seoData.canonical || "";
+  var faviconHref = siteSafe.favicon || "/public/images/logo.png";
+  var siteNameMeta = siteSafe.siteName || "Swayogi Travels";
+%>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- SWAYOGI-BUILD: 20260810seo2 -->
+    <meta name="swayogi-build" content="20260810seo2">
+    <title><%= metaTitle %></title>
+    <meta name="description" content="<%= metaDesc %>">
+    <% if (metaKeywords) { %><meta name="keywords" content="<%= metaKeywords %>"><% } %>
+    <meta name="robots" content="<%= robots %>">
+    <% if (canonical) { %><link rel="canonical" href="<%= canonical %>"><% } %>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="<%= siteNameMeta %>">
+    <meta property="og:title" content="<%= ogTitle %>">
+    <meta property="og:description" content="<%= ogDescription %>">
+    <meta property="og:image" content="<%= ogImage %>">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<%= ogTitle %>">
+    <meta name="twitter:description" content="<%= ogDescription %>">
+    <% if (ogImage) { %><meta name="twitter:image" content="<%= ogImage %>"><% } %>
+    <link rel="icon" type="image/png" sizes="48x48" href="<%= faviconHref %>">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+         <!-- GOOGLE FONT -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  
+
+    <link rel="stylesheet"
+href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Anton&family=Kaushan+Script&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/brand-2026.css?v=20260815ui2">
+    <link href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css" rel="stylesheet">
+    
+</head>
+
+<body>
+
+    <%- include("../includes/navbar.ejs") %>
+
+        <%- body %>
+
+
+    <%- include("../includes/footer.ejs") %>
+            <script>
+              window.__SITE__ = {
+                siteName: <%- JSON.stringify((typeof site !== "undefined" && site && site.siteName) ? site.siteName : "Swayogi Travels") %>,
+                phone: <%- JSON.stringify((typeof site !== "undefined" && site && site.phone) ? site.phone : "") %>,
+                phoneTel: <%- JSON.stringify((typeof site !== "undefined" && site && site.phoneTel) ? site.phoneTel : "") %>,
+                whatsappNumber: <%- JSON.stringify((typeof site !== "undefined" && site && site.whatsappNumber) ? site.whatsappNumber : "") %>,
+                whatsappUrl: <%- JSON.stringify((typeof site !== "undefined" && site && site.whatsappUrl) ? site.whatsappUrl : "") %>,
+                email: <%- JSON.stringify((typeof site !== "undefined" && site && site.email) ? site.email : "") %>
+              };
+            </script>
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+                integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+                crossorigin="anonymous"></script>
+
+            
+</body>
+
+</html>

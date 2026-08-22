@@ -1,0 +1,53 @@
+﻿<% layout('/layouts/boilerplate.ejs') -%>
+<link rel="stylesheet" href="/css/contact-blog-2026.css?v=20260815preline">
+
+<div class="bl-page">
+  <section class="bl-hero">
+    <%
+      var pcBl = (typeof pageContent !== "undefined" && pageContent && pageContent.blog) ? pageContent.blog : {};
+      var heroBl = pcBl.hero || {};
+    %>
+    <div class="bl-hero__bg" aria-hidden="true"<% if (heroBl.backgroundImage) { %> style="background-image:linear-gradient(180deg,rgba(8,22,45,.35),rgba(8,22,45,.88)),url('<%= heroBl.backgroundImage %>');"<% } %>></div>
+    <div class="bl-wrap">
+      <p class="bl-hero__eyebrow"><%= heroBl.eyebrow %></p>
+      <h1><%= heroBl.title %> <% if (heroBl.titleAccent) { %><span><%= heroBl.titleAccent %></span><% } %></h1>
+      <p><%= heroBl.subtitle || '' %></p>
+    </div>
+  </section>
+
+  <section class="bl-section">
+    <div class="bl-wrap">
+      <div class="bl-grid">
+        <% if (blogs && blogs.length) { %>
+          <% blogs.forEach(function (post) { %>
+            <article class="bl-post">
+              <div class="bl-post__media">
+                <a href="/blog/<%= post.slug %>">
+                  <% if (post.image) { %>
+                    <img src="/uploads/<%= post.image %>" alt="<%= post.title %>" loading="lazy">
+                  <% } else { %>
+                    <img src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=900&q=80" alt="<%= post.title %>" loading="lazy">
+                  <% } %>
+                </a>
+              </div>
+              <div class="bl-post__body">
+                <span class="bl-tag"><%= post.category || "Travel" %></span>
+                <h3><%= post.title %></h3>
+                <p><%= post.excerpt || (post.content || "").slice(0, 140) %></p>
+                <div class="bl-post__meta">
+                  <span><%= post.created_at ? new Date(post.created_at).toLocaleDateString("en-IN") : "" %></span>
+                  <a href="/blog/<%= post.slug %>">Read More →</a>
+                </div>
+              </div>
+            </article>
+          <% }) %>
+        <% } else { %>
+          <div class="bl-empty">
+            <h3 style="font-family:'Playfair Display',serif;color:#0b1f3a;">No blog posts yet</h3>
+            <p class="bl-sub">Add posts from Admin → Blog.</p>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </section>
+</div>

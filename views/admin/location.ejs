@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Destinations · Swayogi Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link rel="stylesheet" href="/public/css/admin-2026.css?v=20260810step10">
+</head>
+
+<body>
+    <div class="admin-container">
+        <%- include("../includes/admin-sidebar.ejs", { adminPage: "location" }) %>
+
+        <div class="main">
+            <%- include("../includes/admin-topbar.ejs", { topbarTitle: "Destinations" }) %>
+
+            <div class="content">
+                <div class="top-bar">
+                    <h2>All Locations</h2>
+                    <div class="actions">
+                        <div class="search-box">
+                            <input type="text" id="locSearch" placeholder="Search...">
+                            <button type="button"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        </div>
+                        <button type="button" class="add-btn" onclick="openModal()">+ Add Location</button>
+                    </div>
+                </div>
+
+                <p style="margin:0 0 14px;color:#667c94;font-size:13px;">
+                    Har number ek exact card position hai. Home pe Goa first → Goa ki Home Position <strong>1</strong>.
+                    Baaki destinations ko Home Position 2, 3, 4, 5, 6 dein.
+                </p>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>S.N.</th>
+                                <th>Image</th>
+                                <th>Name</th>
+                                <th>Home Position</th>
+                                <th>Domestic/Intl Position</th>
+                                <th>Honeymoon Position</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% locations.forEach(function (loc, index) {
+                                var locLive = (loc.status === "Enable" || loc.status === 1 || loc.status === "1" || String(loc.status || "").toLowerCase() === "enable");
+                            %>
+                                <tr>
+                                    <td><%= index + 1 %></td>
+                                    <td>
+                                        <% if (loc.image) { %><img src="/uploads/<%= loc.image %>" alt="" style="width:64px;height:44px;object-fit:cover;border-radius:8px;"><% } else { %>—<% } %>
+                                    </td>
+                                    <td><%= loc.name %></td>
+                                    <td><%= Number(loc.sort_order) || 100 %></td>
+                                    <td><%= Number(loc.sort_order_market) || 100 %></td>
+                                    <td><%= Number(loc.sort_order_honeymoon) || 100 %></td>
+                                    <td>
+                                        <span class="status-text <%= locLive ? 'active-status' : 'inactive-status' %>">
+                                            <%= locLive ? "Enable" : "Disable" %>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button type="button" class="edit-btn"
+                                                onclick="openEditModal('<%= loc.id %>', '<%= String(loc.name || '').replace(/'/g, "\\'") %>', '<%= loc.type || 'Domestic' %>', '<%= Number(loc.sort_order) || 100 %>', '<%= Number(loc.sort_order_market) || 100 %>', '<%= Number(loc.sort_order_honeymoon) || 100 %>', '<%= Number(loc.display_price) || '' %>')">
+                                                Edit
+                                            </button>
+                                            <button type="button" class="status-btn"
+                                                onclick="toggleStatus('<%= loc.id %>', this)">
+                                                <%= locLive ? "Disable" : "Enable" %>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD MODAL -->
+    <div class="modal" id="locationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Location</h2>
+                <span class="close" onclick="closeModal()">✖</span>
+            </div>
+            <form action="/admin/location/add" method="POST" enctype="multipart/form-data" class="category-form">
+                <div class="form-group">
+                    <label>Location <span>*</span></label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label>Category <span>*</span></label>
+                    <select name="type" required>
+                        <option value="Domestic">Domestic</option>
+                        <option value="International">International</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Destination Image</label>
+                    <input type="file" name="image" accept="image/*">
+                </div>
+                <div class="form-group">
+                    <label>Destination Card Price</label>
+                    <input type="number" name="display_price" min="0" step="1" placeholder="Use latest tour price if empty">
+                    <small>Overrides the “From ₹” price on destination cards.</small>
+                </div>
+                <div class="form-group">
+                    <label>Home Card Position</label>
+                    <input type="number" name="sort_order" value="100" min="0">
+                    <small>1 = first card, 2 = second card. Home only shows positions 1–6.</small>
+                </div>
+                <div class="form-group">
+                    <label>Domestic / International Position</label>
+                    <input type="number" name="sort_order_market" value="100" min="0">
+                    <small>Domestic &amp; International pages ke liye alag order.</small>
+                </div>
+                <div class="form-group">
+                    <label>Honeymoon Page Position</label>
+                    <input type="number" name="sort_order_honeymoon" value="100" min="0">
+                    <small>Honeymoon page pe alag order set karo.</small>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="submit-btn">Add Location</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- EDIT MODAL -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Location</h2>
+                <span class="close" onclick="closeEditModal()">✖</span>
+            </div>
+            <form action="/admin/location/update" method="POST" enctype="multipart/form-data" class="category-form">
+                <input type="hidden" name="id" id="editId">
+                <div class="form-group">
+                    <label>Location <span>*</span></label>
+                    <input type="text" name="name" id="editName" required>
+                </div>
+                <div class="form-group">
+                    <label>Category <span>*</span></label>
+                    <select name="type" id="editType" required>
+                        <option value="Domestic">Domestic</option>
+                        <option value="International">International</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Replace Destination Image</label>
+                    <input type="file" name="image" accept="image/*">
+                </div>
+                <div class="form-group">
+                    <label>Destination Card Price</label>
+                    <input type="number" name="display_price" id="editDisplayPrice" min="0" step="1" placeholder="Use latest tour price if empty">
+                </div>
+                <div class="form-group">
+                    <label>Home Card Position</label>
+                    <input type="number" name="sort_order" id="editSortOrder" value="100" min="0">
+                    <small>Home pe Goa first → Goa = 1; next destination = 2.</small>
+                </div>
+                <div class="form-group">
+                    <label>Domestic / International Position</label>
+                    <input type="number" name="sort_order_market" id="editSortOrderMarket" value="100" min="0">
+                </div>
+                <div class="form-group">
+                    <label>Honeymoon Page Position</label>
+                    <input type="number" name="sort_order_honeymoon" id="editSortOrderHoneymoon" value="100" min="0">
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="submit-btn">Update Location</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openModal() {
+            document.getElementById("locationModal").style.display = "flex";
+        }
+        function closeModal() {
+            document.getElementById("locationModal").style.display = "none";
+        }
+        function openEditModal(id, name, type, sortOrder, sortMarket, sortHoneymoon, displayPrice) {
+            document.getElementById("editId").value = id;
+            document.getElementById("editName").value = name || "";
+            document.getElementById("editType").value = type || "Domestic";
+            document.getElementById("editSortOrder").value = sortOrder || 100;
+            document.getElementById("editSortOrderMarket").value = sortMarket || 100;
+            document.getElementById("editSortOrderHoneymoon").value = sortHoneymoon || 100;
+            document.getElementById("editDisplayPrice").value = displayPrice || "";
+            document.getElementById("editModal").style.display = "flex";
+        }
+        function closeEditModal() {
+            document.getElementById("editModal").style.display = "none";
+        }
+        window.onclick = function (e) {
+            ["locationModal", "editModal"].forEach(function (id) {
+                var m = document.getElementById(id);
+                if (e.target === m) m.style.display = "none";
+            });
+        };
+        async function toggleStatus(id, btn) {
+            try {
+                var res = await fetch("/admin/location/toggle-status/" + id, { method: "POST" });
+                var data = await res.json();
+                if (data && data.success) location.reload();
+            } catch (err) {
+                alert("Status update failed");
+            }
+        }
+        (function () {
+            var input = document.getElementById("locSearch");
+            if (!input) return;
+            input.addEventListener("input", function () {
+                var q = (input.value || "").toLowerCase();
+                document.querySelectorAll(".table-container tbody tr").forEach(function (row) {
+                    row.style.display = row.textContent.toLowerCase().indexOf(q) >= 0 ? "" : "none";
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

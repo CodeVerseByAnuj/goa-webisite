@@ -1,0 +1,307 @@
+﻿<% layout('/layouts/boilerplate.ejs') -%>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/market-2026.css?v=20260816gallery">
+
+<%
+  var isDomestic = marketType === "Domestic";
+
+  // admin-editable content (Admin → Page Content → Domestic / International)
+  var pcKeyMk = isDomestic ? "domestic" : "international";
+  var pcMk = (typeof pageContent !== "undefined" && pageContent && pageContent[pcKeyMk]) ? pageContent[pcKeyMk] : {};
+  var heroMk = pcMk.hero || {};
+  var ctaMk = pcMk.cta || {};
+
+  var eyebrow = heroMk.eyebrow || "";
+  var titleMain = heroMk.title || "";
+  var titleGold = heroMk.titleAccent || "";
+  var sub = heroMk.subtitle || "";
+  var heroImg = heroMk.backgroundImage || (isDomestic
+    ? "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=2000&q=80"
+    : "https://images.unsplash.com/photo-1488085061387-422e58bd4a48?auto=format&fit=crop&w=2000&q=80");
+
+  var destList = [];
+  (destinations || []).forEach(function (loc) {
+    if (destList.length >= 6) return;
+    var name = String(loc.name || "").trim();
+    if (!name) return;
+    destList.push({
+      name: name,
+      price: Number(loc.sample_price) || 9999,
+      img: loc.sample_image
+        ? ("/uploads/" + loc.sample_image)
+        : "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=700&q=80",
+      slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
+    });
+  });
+
+  var featTours = (tours || []).slice(0, 4);
+  var homeReviews = (typeof reviews !== "undefined" && reviews && reviews.length) ? reviews : [];
+  var reviewCount = isDomestic ? 5 : 4;
+
+  var holidayTypes = [
+    { icon: "fa-umbrella-beach", label: "Beach Holidays", href: "/tour?type=Domestic" },
+    { icon: "fa-mountain", label: "Mountain Holidays", href: "/tour?type=Domestic" },
+    { icon: "fa-place-of-worship", label: "Spiritual Tours", href: "/tour?type=Domestic" },
+    { icon: "fa-people-group", label: "Family Getaways", href: "/tour?type=Domestic" },
+    { icon: "fa-heart", label: "Honeymoon Packages", href: "/honeymoon" },
+    { icon: "fa-person-hiking", label: "Adventure Tours", href: "/tour?type=Domestic" },
+    { icon: "fa-car", label: "Road Trips", href: "/tour?type=Domestic" },
+    { icon: "fa-suitcase", label: "Weekend Getaways", href: "/tour?type=Domestic" }
+  ];
+
+  var galleryItems = (typeof galleryImages !== "undefined" && galleryImages && galleryImages.length)
+    ? galleryImages
+    : [];
+  var galleryCategorySlug = isDomestic ? "Domestic" : "International";
+
+  var uspDomestic = [
+    { icon: "fa-tags", label: "Best Price Guarantee" },
+    { icon: "fa-hotel", label: "Verified Hotels" },
+    { icon: "fa-bus", label: "Comfortable Transport" },
+    { icon: "fa-headset", label: "24/7 Support" },
+    { icon: "fa-credit-card", label: "Easy EMI Options" },
+    { icon: "fa-users", label: "Trusted by Thousands" }
+  ];
+  var uspIntl = [
+    { icon: "fa-passport", label: "Expert Visa Assistance" },
+    { icon: "fa-globe", label: "International Tour Experts" },
+    { icon: "fa-hotel", label: "Premium Hotels" },
+    { icon: "fa-headset", label: "Worldwide Support" },
+    { icon: "fa-shield-halved", label: "Travel Insurance" },
+    { icon: "fa-lock", label: "Secure Booking" }
+  ];
+  var uspItems = (pcMk.usp && pcMk.usp.length) ? pcMk.usp : (isDomestic ? uspDomestic : uspIntl);
+
+  var whyDomestic = [
+    { icon: "fa-route", label: "Personalized Tours" },
+    { icon: "fa-hotel", label: "Premium Hotels" },
+    { icon: "fa-tags", label: "Lowest Prices" },
+    { icon: "fa-user-tie", label: "Expert Team" },
+    { icon: "fa-headset", label: "Trusted Support" },
+    { icon: "fa-shield-halved", label: "100% Secure Booking" }
+  ];
+  var whyIntl = [
+    { icon: "fa-passport", label: "Expert Visa Support" },
+    { icon: "fa-hotel", label: "Handpicked Hotels" },
+    { icon: "fa-tags", label: "Best Price Guarantee" },
+    { icon: "fa-globe", label: "International Specialists" },
+    { icon: "fa-headset", label: "24Ã—7 Global Assistance" },
+    { icon: "fa-credit-card", label: "Easy Payment Options" }
+  ];
+  var whyItems = isDomestic ? whyDomestic : whyIntl;
+
+  var fbReviewsDom = [
+    { name: "Rahul & Priya", city: "Delhi", text: "Kashmir trip was perfectly planned. Hotels and transfers were excellent." },
+    { name: "Amit Sharma", city: "Jaipur", text: "Goa package was value for money. Great support throughout." },
+    { name: "Sneha Kapoor", city: "Mumbai", text: "Kerala backwaters experience was magical. Highly recommend Swayogi." },
+    { name: "Vikram Singh", city: "Chandigarh", text: "Leh Ladakh adventure was unforgettable. Smooth booking process." },
+    { name: "Neha Gupta", city: "Pune", text: "Rajasthan tour with family was wonderful. Transparent pricing." }
+  ];
+  var fbReviewsIntl = [
+    { name: "Arjun Mehta", city: "Dubai Trip", text: "Visa and hotels were perfectly handled. Dubai package exceeded expectations." },
+    { name: "Priya Nair", city: "Bali", text: "Beautiful stays and smooth transfers. Loved the Bali honeymoon planning." },
+    { name: "Suresh Patel", city: "Thailand", text: "Best price and great support throughout our Thailand family holiday." },
+    { name: "Ananya Rao", city: "Switzerland", text: "Europe trip was seamless. Transparent pricing and excellent guidance." }
+  ];
+%>
+
+<div class="mk-page<%= isDomestic ? '' : ' mk-page--intl' %>">
+
+  <!-- HERO -->
+  <section class="mk-hero">
+    <div class="mk-hero__bg" style="background-image:linear-gradient(105deg,rgba(8,22,45,.82) 0%,rgba(8,22,45,.45) 52%,rgba(8,22,45,.28) 100%),url('<%= heroImg %>');"></div>
+    <div class="mk-wrap">
+      <div class="mk-hero__grid mk-hero__grid--solo">
+        <div class="mk-hero__copy">
+          <p class="mk-eyebrow"><%= eyebrow %></p>
+          <h1><%= titleMain %> <span><%= titleGold %></span></h1>
+          <p class="mk-sub"><%= heroMk.subtitle || '' %></p>
+          <div class="mk-ctas">
+            <% if (heroMk.primaryLabel) { %>
+              <a href="<%= heroMk.primaryLink || '#mkPackages' %>" class="mk-btn mk-btn--gold"><%= heroMk.primaryLabel %> <i class="fa-solid fa-arrow-right"></i></a>
+            <% } %>
+            <% if (heroMk.secondaryLabel) { %>
+              <a href="<%= heroMk.secondaryLink || '/contact' %>" class="mk-btn mk-btn--outline-gold"><i class="fa-solid <%= isDomestic ? 'fa-headset' : 'fa-file-lines' %>"></i> <%= heroMk.secondaryLabel %></a>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST / USP -->
+  <section class="mk-usp">
+    <div class="mk-wrap">
+      <div class="mk-usp__row">
+        <% uspItems.forEach(function (u) { %>
+          <div>
+            <span class="mk-ico"><i class="fa-solid <%= u.icon %>"></i></span>
+            <span><%= u.label %></span>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- POPULAR DESTINATIONS -->
+  <section class="mk-section">
+    <div class="mk-wrap">
+      <div class="mk-head">
+        <h2>Popular <%= isDomestic ? "Domestic" : "International" %> Destinations</h2>
+        <a href="/tour?type=<%= marketType %>" class="mk-link">
+          <%= isDomestic ? "View All Destinations" : "View All Countries" %>
+          <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </div>
+      <div class="mk-dest-row">
+        <% destList.forEach(function (d) { %>
+          <a class="mk-dest" href="/destination/<%= d.slug %>">
+            <img src="<%= d.img %>" alt="<%= d.name %>" loading="lazy">
+            <div class="mk-dest__copy">
+              <div>
+                <h3><%= d.name %></h3>
+                <span>From ₹<%= Number(d.price).toLocaleString("en-IN") %></span>
+              </div>
+              <em class="mk-dest__go"><i class="fa-solid fa-arrow-right"></i></em>
+            </div>
+          </a>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <% if (isDomestic) { %>
+  <!-- HOLIDAY TYPE (Domestic only — International Travel Style removed per mockup) -->
+  <section class="mk-section mk-section--soft">
+    <div class="mk-wrap">
+      <div class="mk-head">
+        <h2>Explore By Holiday Type</h2>
+        <a href="/tour?type=Domestic" class="mk-link">View All <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+      <div class="mk-types">
+        <% holidayTypes.forEach(function (t) { %>
+          <a class="mk-type" href="<%= t.href %>">
+            <span class="mk-ico mk-ico--lg"><i class="fa-solid <%= t.icon %>"></i></span>
+            <h3><%= t.label %></h3>
+          </a>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- FEATURED PACKAGES -->
+  <section class="mk-section" id="mkPackages">
+    <div class="mk-wrap">
+      <div class="mk-head">
+        <h2>Featured <%= isDomestic ? "Domestic" : "International" %> Packages</h2>
+        <a href="/tour?type=<%= marketType %>" class="mk-link">View All Packages <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+      <div class="mk-grid">
+        <%- include("../partials/marketCards", { tours: featTours, isDomestic: isDomestic }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section class="mk-why-navy">
+    <div class="mk-wrap">
+      <div class="mk-title-center">
+        <h2><%= isDomestic ? "Why Choose Swayogi Travels?" : "Why Travel with Swayogi Travels?" %></h2>
+      </div>
+      <div class="mk-why-navy__row">
+        <% whyItems.forEach(function (w) { %>
+          <div>
+            <span class="mk-ico mk-ico--on-navy"><i class="fa-solid <%= w.icon %>"></i></span>
+            <span><%= w.label %></span>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <% if (galleryItems.length) { %>
+  <!-- GALLERY -->
+  <section class="mk-section">
+    <div class="mk-wrap">
+      <div class="mk-head">
+        <h2>Travel Gallery</h2>
+        <a href="/gallery?category=<%= encodeURIComponent(galleryCategorySlug) %>" class="mk-link">View Gallery <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+      <div class="mk-gallery">
+        <% galleryItems.forEach(function (g) {
+          var alt = String(g.title || (galleryCategorySlug + " travel gallery")).trim();
+        %>
+          <figure class="mk-gallery__item">
+            <img src="/uploads/<%= g.image %>" alt="<%= alt %>" loading="lazy">
+          </figure>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- REVIEWS -->
+  <section class="mk-section mk-section--soft">
+    <div class="mk-wrap">
+      <div class="mk-title-center">
+        <h2>What Our Travelers Say</h2>
+      </div>
+      <div class="mk-reviews<%= isDomestic ? '' : ' mk-reviews--4' %>">
+        <% if (homeReviews.length) { %>
+          <% homeReviews.slice(0, reviewCount).forEach(function (r) {
+            var stars = Math.max(1, Math.min(5, Number(r.rating) || 5));
+            var img = r.image || ("https://ui-avatars.com/api/?name=" + encodeURIComponent(r.customer_name || "Guest") + "&background=0B1F3A&color=D4AF37");
+          %>
+            <article class="mk-review">
+              <div class="mk-stars"><% for (var s = 0; s < stars; s++) { %>★<% } %></div>
+              <p>“<%= r.review %>”</p>
+              <div class="mk-review__user">
+                <img src="<%= img %>" alt="<%= r.customer_name %>">
+                <div>
+                  <strong><%= r.customer_name %></strong>
+                  <span><%= r.destination || "Traveller" %></span>
+                </div>
+              </div>
+            </article>
+          <% }) %>
+        <% } else { %>
+          <% var fbReviews = isDomestic ? fbReviewsDom : fbReviewsIntl; %>
+          <% fbReviews.forEach(function (r) { %>
+            <article class="mk-review">
+              <div class="mk-stars">★★★★★</div>
+              <p>“<%= r.text %>”</p>
+              <div class="mk-review__user">
+                <img src="https://ui-avatars.com/api/?name=<%= encodeURIComponent(r.name) %>&background=0B1F3A&color=D4AF37" alt="<%= r.name %>">
+                <div>
+                  <strong><%= r.name %></strong>
+                  <span><%= r.city %></span>
+                </div>
+              </div>
+            </article>
+          <% }) %>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="mk-cta<%= isDomestic ? '' : ' mk-cta--intl' %>">
+    <div class="mk-wrap mk-cta__inner">
+      <div>
+        <h2><%= ctaMk.title || (isDomestic ? "Ready to Explore Incredible India?" : "Let's Explore the World Together") %></h2>
+        <p><%= ctaMk.subtitle || "Let our travel experts plan the perfect holiday for you." %></p>
+      </div>
+      <div class="mk-ctas">
+        <a href="/contact" class="mk-btn mk-btn--gold">Get Free Quote <i class="fa-solid fa-arrow-right"></i></a>
+        <% if (typeof site !== "undefined" && site && site.whatsappUrl) { %>
+          <a href="<%= site.whatsappUrl %>" class="mk-btn mk-btn--wa" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i> WhatsApp Us</a>
+        <% } %>
+        <% if (typeof site !== "undefined" && site && site.phoneTel) { %>
+          <a href="tel:<%= site.phoneTel %>" class="mk-btn mk-btn--outline-light"><i class="fa-solid fa-phone"></i> Call Now</a>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+</div>

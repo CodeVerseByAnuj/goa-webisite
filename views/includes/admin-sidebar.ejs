@@ -1,0 +1,25 @@
+<%
+  var cur = typeof adminPage !== "undefined" ? adminPage : "";
+%>
+<aside class="sidebar" id="sidebar">
+  <div class="close-btn" id="closeSidebar">✖</div>
+  <div class="logo"><h2>Swayogi</h2></div>
+  <ul class="menu">
+    <li class="<%= cur === 'dashboard' ? 'active' : '' %>"><a href="/admin/dashboard"><i class="fa-solid fa-gauge-high"></i> Dashboard</a></li>
+    <li class="<%= cur === 'pageContent' ? 'active' : '' %>"><a href="/admin/page-content"><i class="fa-solid fa-pen-to-square"></i> Page Content</a></li>
+    <li class="<%= cur === 'seo' ? 'active' : '' %>"><a href="/admin/seo"><i class="fa-solid fa-magnifying-glass-chart"></i> SEO Manager</a></li>
+    <li class="<%= cur === 'settings' ? 'active' : '' %>"><a href="/admin/settings"><i class="fa-solid fa-gear"></i> Settings</a></li>
+    <li class="<%= cur === 'leads' ? 'active' : '' %>"><a href="/admin/leads"><i class="fa-solid fa-phone-volume"></i> Callback Leads</a></li>
+    <li class="<%= cur === 'blog' ? 'active' : '' %>"><a href="/admin/blog"><i class="fa-solid fa-newspaper"></i> Blog</a></li>
+    <li class="<%= cur === 'category' ? 'active' : '' %>"><a href="/admin/category"><i class="fa-solid fa-layer-group"></i> Categories</a></li>
+    <li class="<%= cur === 'location' ? 'active' : '' %>"><a href="/admin/location"><i class="fa-solid fa-location-dot"></i> Locations</a></li>
+    <li class="<%= cur === 'tours' ? 'active' : '' %>"><a href="/admin/tours"><i class="fa-solid fa-suitcase-rolling"></i> Manage Tours</a></li>
+    <li class="<%= cur === 'reviews' ? 'active' : '' %>"><a href="/admin/reviews"><i class="fa-solid fa-star"></i> Reviews</a></li>
+    <li class="<%= cur === 'subscribers' ? 'active' : '' %>"><a href="/admin/subscriber"><i class="fa-solid fa-envelope-open-text"></i> Subscribers</a></li>
+    <li class="<%= cur === 'cms' ? 'active' : '' %>"><a href="/admin/custom-pages"><i class="fa-solid fa-file-lines"></i> CMS Pages</a></li>
+    <li class="<%= cur === 'ads' ? 'active' : '' %>"><a href="/admin/advertisements"><i class="fa-solid fa-bullhorn"></i> Advertisements</a></li>
+    <li class="<%= cur === 'gallery' ? 'active' : '' %>"><a href="/admin/gallery"><i class="fa-solid fa-images"></i> Gallery</a></li>
+    <li><a href="/" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> View Website</a></li>
+    <li><a href="/admin/logout"><i class="fa-solid fa-power-off"></i> Logout</a></li>
+  </ul>
+</aside>

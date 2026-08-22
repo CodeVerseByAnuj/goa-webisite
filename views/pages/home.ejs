@@ -1,0 +1,312 @@
+﻿<% layout('/layouts/boilerplate.ejs') -%>
+
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/home-2026.css?v=20260815preline">
+<link rel="stylesheet" href="/public/css/advertisement-2026.css?v=20260810step10">
+
+<%
+  var destFallback = [
+    { name: "Goa", price: 9999, img: "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=700&q=80" },
+    { name: "Nepal", price: 19999, img: "https://images.unsplash.com/photo-1544735716-392fe3499fca?auto=format&fit=crop&w=700&q=80" },
+    { name: "Uttarakhand", price: 29999, img: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=700&q=80" },
+    { name: "Kerala", price: 14998, img: "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=700&q=80" },
+    { name: "Bali", price: 29999, img: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=700&q=80" },
+    { name: "Maldives", price: 45999, img: "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=700&q=80" }
+  ];
+  // Home cards follow the admin's exact Home Position on locations.
+  // A location does not need to be discovered indirectly through tour order.
+  var popularDests = (locations || []).slice(0, 6).map(function (loc) {
+    var name = String(loc.name || "").trim();
+    var sample = (tours || []).find(function (t) {
+      return String(t.location_name || "").toLowerCase() === name.toLowerCase();
+    });
+    var fb = destFallback.find(function (d) {
+      return d.name.toLowerCase() === name.toLowerCase();
+    });
+    return {
+      name: name,
+      price: Number(sample && sample.price) || (fb ? fb.price : 9999),
+      img: loc.image
+        ? ("/uploads/" + loc.image)
+        : (sample && sample.image1
+            ? ("/uploads/" + sample.image1)
+            : ((fb && fb.img) || destFallback[0].img)),
+      slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
+    };
+  }).filter(function (d) { return d.name; });
+
+  var featTours = (topTours && topTours.length) ? topTours : (tours || []);
+  featTours = featTours.slice(0, 4);
+  var homeReviews = (typeof reviews !== "undefined" && reviews && reviews.length) ? reviews : [];
+  var homeBlogs = (typeof blogs !== "undefined" && blogs && blogs.length) ? blogs : [];
+
+  // admin-editable content (Admin ? Page Content ? Home)
+  var pcHome = (typeof pageContent !== "undefined" && pageContent && pageContent.home) ? pageContent.home : {};
+  var hero = pcHome.hero || {};
+  var uspItems = pcHome.usp || [];
+  var ctaBar = pcHome.cta || {};
+%>
+
+<div class="sy-home">
+
+  <!-- HERO -->
+  <section class="sy-hero">
+    <div class="sy-hero__bg" aria-hidden="true"<% if (hero.backgroundImage) { %> style="background-image:linear-gradient(90deg,rgba(8,22,45,.9),rgba(8,22,45,.45)),url('<%= hero.backgroundImage %>');"<% } %>></div>
+    <div class="sy-wrap">
+      <div class="sy-hero__inner">
+        <% if (hero.eyebrow) { %>
+        <p class="sy-hero__eyebrow sy-reveal" data-sy="hero">
+          <i class="fa-solid fa-plane"></i> <%= hero.eyebrow %> <i class="fa-solid fa-heart"></i>
+        </p>
+        <% } %>
+        <h1 class="sy-hero__title sy-reveal" data-sy="hero">
+          <%= hero.title %><% if (hero.titleAccent) { %><br><span><%= hero.titleAccent %></span><% } %>
+        </h1>
+        <p class="sy-hero__text sy-reveal" data-sy="hero">
+          <%= hero.subtitle || '' %>
+        </p>
+        <div class="sy-hero__ctas sy-reveal" data-sy="hero">
+          <% if (hero.primaryLabel) { %>
+            <a href="<%= hero.primaryLink || '/tour' %>" class="sy-btn sy-btn--gold"><%= hero.primaryLabel %> <i class="fa-solid fa-arrow-right"></i></a>
+          <% } %>
+          <% if (hero.secondaryLabel) { %>
+            <a href="<%= hero.secondaryLink || '/contact' %>" class="sy-btn sy-btn--outline"><i class="fa-solid fa-phone"></i> <%= hero.secondaryLabel %></a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST USP BAR -->
+  <section class="sy-usp">
+    <div class="sy-wrap">
+      <div class="sy-usp__row">
+        <% uspItems.forEach(function (u) { %>
+          <div><i class="fa-solid <%= u.icon %>"></i><span><%= u.label %></span></div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <%- include("../partials/advertisement.ejs", { position: "home_banner" }) %>
+
+  <!-- POPULAR DESTINATIONS -->
+  <section class="sy-section">
+    <div class="sy-wrap">
+      <div class="sy-title sy-title--center sy-reveal">
+        <h2>Popular Destinations</h2>
+      </div>
+      <div class="sy-dest-grid">
+        <% popularDests.forEach(function (d) { %>
+          <a class="sy-dest" href="/destination/<%= d.slug %>">
+            <img src="<%= d.img %>" alt="<%= d.name %>" loading="lazy">
+            <div class="sy-dest__copy">
+              <div>
+                <h3><%= d.name %></h3>
+                <p>From ₹<%= Number(d.price).toLocaleString("en-IN") %></p>
+              </div>
+              <span class="sy-dest__go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+          </a>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY CHOOSE -->
+  <section class="sy-section sy-section--soft">
+    <div class="sy-wrap">
+      <div class="sy-title sy-title--center sy-reveal">
+        <h2>Why Choose Swayogi Travels?</h2>
+      </div>
+      <div class="sy-why-row">
+        <div class="sy-why-item sy-reveal"><i class="fa-solid fa-route"></i><h3>Personalised Itineraries</h3></div>
+        <div class="sy-why-item sy-reveal"><i class="fa-solid fa-hotel"></i><h3>Best Hotels &amp; Resorts</h3></div>
+        <div class="sy-why-item sy-reveal"><i class="fa-solid fa-headset"></i><h3>24/7 Customer Support</h3></div>
+        <div class="sy-why-item sy-reveal"><i class="fa-solid fa-passport"></i><h3>Visa Assistance</h3></div>
+        <div class="sy-why-item sy-reveal"><i class="fa-solid fa-tags"></i><h3>Best Price Guarantee</h3></div>
+        <div class="sy-why-item sy-reveal"><i class="fa-solid fa-users"></i><h3>Thousands of Happy Customers</h3></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED PACKAGES -->
+  <section class="sy-section">
+    <div class="sy-wrap">
+      <div class="sy-title sy-title--center sy-reveal">
+        <h2>Featured Packages</h2>
+      </div>
+      <div class="sy-pkg-grid">
+        <% if (featTours.length) { %>
+          <% featTours.forEach(function (tour, i) {
+            var badges = ["Best Seller", "Honeymoon Special", "Family Package", "Luxury Escape"];
+            var badge = tour.badge || (tour.is_top_selling ? "Best Seller" : badges[i % 4]);
+            var rawDays = tour.days;
+            var daysNum = parseInt(String(rawDays == null ? "" : rawDays).replace(/[^\d].*$/, ""), 10);
+            if (!Number.isFinite(daysNum) || daysNum < 1) daysNum = 1;
+            var nights = Math.max(daysNum - 1, 0);
+          %>
+            <article class="sy-pkg sy-reveal">
+              <div class="sy-pkg__media">
+                <span class="sy-pkg__badge sy-pkg__badge--<%= i % 4 %>"><%= badge %></span>
+                <img src="/uploads/<%= tour.image1 %>" alt="<%= tour.title %>" loading="lazy">
+              </div>
+              <div class="sy-pkg__body">
+                <div class="sy-pkg__top">
+                  <h3><%= tour.title %></h3>
+                  <span><%= nights %>N/<%= daysNum %>D</span>
+                </div>
+                <p class="sy-pkg__places"><%= tour.location_name || "Popular Destination" %></p>
+                <div class="sy-pkg__icons">
+                  <i class="fa-solid fa-hotel" title="Hotel"></i>
+                  <i class="fa-solid fa-utensils" title="Meals"></i>
+                  <i class="fa-solid fa-car" title="Transfers"></i>
+                  <i class="fa-solid fa-camera" title="Sightseeing"></i>
+                  <i class="fa-solid fa-plane" title="Flights"></i>
+                </div>
+                <div class="sy-pkg__price">From <strong>₹<%= Number(tour.price).toLocaleString("en-IN") %></strong> <em>per person</em></div>
+                <div class="sy-pkg__actions">
+                  <a href="/tour/<%= tour.id %>" class="sy-btn sy-btn--ghost-dark">View Details</a>
+                  <a href="/tour/<%= tour.id %>" class="sy-btn sy-btn--gold">Book Now</a>
+                </div>
+              </div>
+            </article>
+          <% }) %>
+        <% } else { %>
+          <p class="sy-empty">Packages coming soon. <a href="/contact">Talk to our expert</a>.</p>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="sy-section sy-section--soft">
+    <div class="sy-wrap">
+      <div class="sy-title sy-title--center sy-reveal">
+        <h2>What Our Customers Say</h2>
+      </div>
+      <div class="sy-review-grid">
+        <% if (homeReviews.length) { %>
+          <% homeReviews.slice(0, 3).forEach(function (r) {
+            var stars = Math.max(1, Math.min(5, Number(r.rating) || 5));
+            var img = r.image || ("https://ui-avatars.com/api/?name=" + encodeURIComponent(r.customer_name || "Guest") + "&background=0B1F3A&color=D4AF37");
+          %>
+            <article class="sy-review-card sy-reveal">
+              <div class="sy-stars" aria-label="<%= stars %> out of 5 stars"><% for (var s = 0; s < stars; s++) { %>★<% } %></div>
+              <% if (r.source === "google") { %><p class="sy-review-source">Google review</p><% } %>
+              <p>“<%= r.review %>”</p>
+              <div class="sy-review-card__user">
+                <img src="<%= img %>" alt="<%= r.customer_name %>">
+                <div>
+                  <strong><%= r.customer_name %></strong>
+                  <span><%= r.destination || (r.source === "google" ? "Google Review" : "Traveller") %></span>
+                </div>
+              </div>
+            </article>
+          <% }) %>
+        <% } else { %>
+          <article class="sy-review-card sy-reveal">
+            <div class="sy-stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <p>“Amazing Kashmir trip — hotels, transfers and sightseeing were perfectly planned.”</p>
+            <div class="sy-review-card__user">
+              <img src="https://ui-avatars.com/api/?name=Rahul&background=0B1F3A&color=D4AF37" alt="Rahul">
+              <div><strong>Rahul Sharma</strong><span>Delhi</span></div>
+            </div>
+          </article>
+          <article class="sy-review-card sy-reveal">
+            <div class="sy-stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <p>“Our Bali honeymoon was beautiful. Transparent pricing and great support.”</p>
+            <div class="sy-review-card__user">
+              <img src="https://ui-avatars.com/api/?name=Priya&background=0B1F3A&color=D4AF37" alt="Priya">
+              <div><strong>Priya Mehta</strong><span>Mumbai</span></div>
+            </div>
+          </article>
+          <article class="sy-review-card sy-reveal">
+            <div class="sy-stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <p>“Dubai package was value for money. Will book again with Swayogi.”</p>
+            <div class="sy-review-card__user">
+              <img src="https://ui-avatars.com/api/?name=Amit&background=0B1F3A&color=D4AF37" alt="Amit">
+              <div><strong>Amit Verma</strong><span>Jaipur</span></div>
+            </div>
+          </article>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOG -->
+  <section class="sy-section">
+    <div class="sy-wrap">
+      <div class="sy-title sy-title--center sy-reveal">
+        <h2>Latest from Our Blog</h2>
+      </div>
+      <div class="sy-blog-grid">
+        <% if (homeBlogs.length) { %>
+          <% homeBlogs.slice(0, 5).forEach(function (post) { %>
+            <article class="sy-blog-card sy-reveal">
+              <a href="/blog/<%= post.slug %>">
+                <img src="<%= post.image ? ('/uploads/' + post.image) : 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=600&q=80' %>" alt="<%= post.title %>" loading="lazy">
+              </a>
+              <div class="sy-blog-card__body">
+                <h3><a href="/blog/<%= post.slug %>"><%= post.title %></a></h3>
+                <time><%= post.created_at ? new Date(post.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "" %></time>
+                <a class="sy-blog-more" href="/blog/<%= post.slug %>">Read More ?</a>
+              </div>
+            </article>
+          <% }) %>
+        <% } else { %>
+          <%
+            var blogFallback = [
+              { title: "Best Time to Visit Kashmir", date: "12 Jan 2026", img: "https://images.unsplash.com/photo-1566837496632-2c0f3e5e9f1e?auto=format&fit=crop&w=600&q=80" },
+              { title: "Goa Beach Guide for Couples", date: "05 Jan 2026", img: "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=600&q=80" },
+              { title: "Bali Honeymoon Tips", date: "28 Dec 2025", img: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=600&q=80" },
+              { title: "Dubai on a Budget", date: "20 Dec 2025", img: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=600&q=80" },
+              { title: "Kerala Backwaters Guide", date: "10 Dec 2025", img: "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=600&q=80" }
+            ];
+          %>
+          <% blogFallback.forEach(function (b) { %>
+            <article class="sy-blog-card sy-reveal">
+              <a href="/blog"><img src="<%= b.img %>" alt="<%= b.title %>" loading="lazy"></a>
+              <div class="sy-blog-card__body">
+                <h3><a href="/blog"><%= b.title %></a></h3>
+                <time><%= b.date %></time>
+                <a class="sy-blog-more" href="/blog">Read More ?</a>
+              </div>
+            </article>
+          <% }) %>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="sy-cta-bar">
+    <div class="sy-wrap sy-cta-bar__inner">
+      <div>
+        <h2><%= ctaBar.title || "Ready to Plan Your Next Adventure?" %></h2>
+        <p><%= ctaBar.subtitle || "Get in touch with our travel experts for a free consultation." %></p>
+      </div>
+      <div class="sy-cta-bar__actions">
+        <a href="/contact" class="sy-btn sy-btn--gold">Get Free Quote <i class="fa-solid fa-arrow-right"></i></a>
+        <% if (typeof site !== "undefined" && site && site.whatsappUrl) { %>
+          <a href="<%= site.whatsappUrl %>" class="sy-btn sy-btn--wa" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i> WhatsApp Us</a>
+        <% } %>
+        <% if (typeof site !== "undefined" && site && site.phoneTel) { %>
+          <a href="tel:<%= site.phoneTel %>" class="sy-btn sy-btn--outline"><i class="fa-solid fa-phone"></i> Call Now</a>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+  <% if (typeof site !== "undefined" && site && site.whatsappUrl) { %>
+  <a href="<%= site.whatsappUrl %>?text=<%= encodeURIComponent('Hello ' + (site.siteName || 'Swayogi Travels') + ', I want to know about your tour packages.') %>"
+     class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
+    <i class="fab fa-whatsapp"></i>
+  </a>
+  <% } %>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="/js/home-2026.js?v=20260809en"></script>

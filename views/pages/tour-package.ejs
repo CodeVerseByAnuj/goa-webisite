@@ -1,0 +1,719 @@
+<% layout('/layouts/boilerplate.ejs') -%>
+<link rel="stylesheet" href="/css/tour-detail-2026.css?v=20260811fix3">
+<link rel="stylesheet" href="/public/css/advertisement-2026.css?v=20260810step10">
+
+<%
+  var t = (typeof tour !== "undefined" && tour) ? tour : {};
+  var daysList = (typeof itinerary !== "undefined" && itinerary) ? itinerary : [];
+  var points = (typeof joiningPoints !== "undefined" && joiningPoints) ? joiningPoints : [];
+  var related = (typeof relatedTours !== "undefined" && relatedTours) ? relatedTours : [];
+  var includes = (typeof derivedIncludes !== "undefined" && derivedIncludes) ? derivedIncludes : [];
+  var excludes = (typeof derivedExcludes !== "undefined" && derivedExcludes) ? derivedExcludes : [];
+  var c = (typeof contact !== "undefined" && contact) ? contact : {};
+  if (!c.whatsapp && typeof site !== "undefined" && site) {
+    c = {
+      whatsapp: site.whatsappNumber || "",
+      phoneTel: site.phoneTel || "",
+      phoneDisplay: site.phoneDisplay || "",
+      email: site.email || "",
+      siteName: site.siteName || "Swayogi Travels"
+    };
+  }
+  var brandName = c.siteName || ((typeof site !== "undefined" && site && site.siteName) ? site.siteName : "Swayogi Travels");
+  var logoFallback = (typeof site !== "undefined" && site && site.logo) ? site.logo : "/images/logo.png";
+
+  var rawDays = t.days;
+  var daysNum = parseInt(String(rawDays == null ? "" : rawDays).replace(/[^\d].*$/, ""), 10);
+  if (!Number.isFinite(daysNum) || daysNum < 1) daysNum = 1;
+  var nights = Math.max(daysNum - 1, 0);
+  var durationLabel = (typeof rawDays === "string" && /day|night/i.test(String(rawDays)))
+    ? String(rawDays).trim()
+    : (nights + " Nights / " + daysNum + " Days");
+  var priceNum = Number(t.price || 0);
+  var priceLabel = priceNum ? ("₹" + priceNum.toLocaleString("en-IN")) : "On request";
+  var loc = t.location_name || "";
+  var locType = t.location_type || "";
+  var rating = t.rating ? Number(t.rating) : null;
+  var heroSubtitle = String(t.description || "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 110);
+  if (!heroSubtitle && loc) {
+    heroSubtitle = "Experience the best of " + loc + " with curated stays, transfers and sightseeing.";
+  }
+
+  var gallery = [];
+  if (t.image1) gallery.push({ src: t.image1, alt: t.title || "Tour image", caption: loc || "Package view", kind: "main" });
+  if (t.image2) gallery.push({ src: t.image2, alt: (t.title || "Tour") + " gallery 2", caption: (loc ? loc + " sights" : "Sightseeing"), kind: "gallery" });
+  if (t.image3) gallery.push({ src: t.image3, alt: (t.title || "Tour") + " gallery 3", caption: (loc ? loc + " experience" : "Highlights"), kind: "gallery" });
+  if (t.hotel_image) gallery.push({ src: t.hotel_image, alt: "Hotel for " + (t.title || "this package"), caption: "Hotel stay", kind: "hotel" });
+
+  var heroSrc = gallery.length ? ("/uploads/" + gallery[0].src) : logoFallback;
+  var waText = encodeURIComponent("Hello " + brandName + ", I want details for: " + (t.title || "your package"));
+  var waHref = c.whatsapp ? ("https://wa.me/" + c.whatsapp + "?text=" + waText) : "";
+
+  var jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": t.title || "Tour Package",
+    "description": String(t.description || "").replace(/\s+/g, " ").trim().slice(0, 300),
+    "brand": { "@type": "Brand", "name": brandName },
+    "url": (typeof seoOverride !== "undefined" && seoOverride && seoOverride.canonical)
+      ? seoOverride.canonical
+      : ("/tour/" + t.id)
+  };
+  if (gallery.length) {
+    jsonLd.image = gallery.map(function (g) { return "/uploads/" + g.src; });
+  }
+  if (priceNum > 0) {
+    jsonLd.offers = {
+      "@type": "Offer",
+      "priceCurrency": "INR",
+      "price": String(priceNum),
+      "availability": "https://schema.org/InStock"
+    };
+  }
+  if (rating && rating > 0) {
+    jsonLd.aggregateRating = {
+      "@type": "AggregateRating",
+      "ratingValue": String(rating),
+      "bestRating": "5"
+    };
+  }
+%>
+
+<div class="tour-detail-page">
+  <div class="td-wrap">
+
+    <nav class="td-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="/tour">Tours</a>
+      <% if (loc) { %>
+        <span aria-hidden="true">/</span>
+        <span><%= loc %></span>
+      <% } %>
+    </nav>
+
+    <section class="td-hero" aria-label="Tour highlight">
+      <div class="td-hero__bg">
+        <img src="<%= heroSrc %>" alt="<%= t.title || 'Tour package' %>"
+             onerror="this.onerror=null;this.src='<%= logoFallback %>';">
+      </div>
+      <div class="td-hero__overlay" aria-hidden="true"></div>
+
+      <div class="td-hero__content">
+        <div>
+          <% if (t.days) { %>
+            <div class="td-hero__eyebrow">
+              <i class="fa-regular fa-clock" aria-hidden="true"></i>
+              <%= durationLabel %>
+            </div>
+          <% } %>
+
+          <h1><%= t.title || "Tour Package" %></h1>
+          <% if (heroSubtitle) { %>
+            <p class="td-hero__subtitle"><%= heroSubtitle %></p>
+          <% } %>
+
+          <div class="td-hero__meta">
+            <% if (loc) { %>
+              <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <%= loc %><%= locType ? (" · " + locType) : "" %></span>
+            <% } %>
+            <% if (rating) { %>
+              <span><i class="fa-solid fa-star" aria-hidden="true"></i> <%= rating %>/5</span>
+            <% } %>
+            <span><i class="fa-solid fa-tag" aria-hidden="true"></i> Starting <%= priceLabel %></span>
+          </div>
+
+          <div class="td-hero__icons" aria-label="Package highlights">
+            <span><i class="fa-solid fa-plane" aria-hidden="true"></i> Flight</span>
+            <span><i class="fa-solid fa-hotel" aria-hidden="true"></i> Hotel</span>
+            <span><i class="fa-solid fa-utensils" aria-hidden="true"></i> Meals</span>
+            <span><i class="fa-solid fa-car" aria-hidden="true"></i> Transfers</span>
+            <span><i class="fa-solid fa-binoculars" aria-hidden="true"></i> Sightseeing</span>
+          </div>
+
+          <div class="td-hero__cta">
+            <button type="button" class="td-btn td-btn--gold" id="bookNowBtn">
+              <i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i> Book Now
+            </button>
+            <a class="td-btn td-btn--outline" href="#tdQuote">
+              <i class="fa-solid fa-file-pen" aria-hidden="true"></i> Get Free Quote
+            </a>
+            <% if (waHref) { %>
+            <a class="td-btn td-btn--wa" href="<%= waHref %>" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp enquiry">
+              <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp
+            </a>
+            <% } %>
+          </div>
+        </div>
+
+        <aside class="td-price-card" aria-label="Starting price">
+          <p class="td-price-card__offer">Limited Time Offer</p>
+          <p class="td-price-card__label">Starting from</p>
+          <p class="td-price-card__value"><%= priceLabel %></p>
+          <p class="td-price-card__note">Per person · final quote may vary by dates & travellers</p>
+          <ul class="td-price-card__perks">
+            <li><i class="fa-solid fa-circle-check"></i> Free cancellation support</li>
+            <li><i class="fa-solid fa-headset"></i> 24x7 travel assistance</li>
+          </ul>
+          <button type="button" class="td-btn td-btn--gold js-open-booking">BOOK NOW</button>
+          <% if (c.phoneTel) { %>
+          <a class="td-btn td-btn--outline" href="tel:<%= c.phoneTel %>" aria-label="Call <%= brandName %>">
+            <i class="fa-solid fa-phone" aria-hidden="true"></i> Call <%= c.phoneDisplay || "" %>
+          </a>
+          <% } %>
+          <% if (t.brochure) { %>
+            <a class="td-btn td-btn--outline" href="/brochures/<%= t.brochure %>" download>
+              <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i> Brochure
+            </a>
+          <% } %>
+        </aside>
+      </div>
+    </section>
+
+    <section class="td-trustbar" aria-label="Why book with us">
+      <div class="td-trustbar__item"><i class="fa-solid fa-star"></i><span><%= rating ? (rating + "/5 Rated") : "Expert Planned" %></span></div>
+      <div class="td-trustbar__item"><i class="fa-solid fa-plane"></i><span>Flight/Train Assistance</span></div>
+      <div class="td-trustbar__item"><i class="fa-solid fa-hotel"></i><span>3/4/5 Star Hotels</span></div>
+      <div class="td-trustbar__item"><i class="fa-solid fa-shield-halved"></i><span>Verified Hotels</span></div>
+      <div class="td-trustbar__item"><i class="fa-solid fa-headset"></i><span>24x7 Travel Support</span></div>
+    </section>
+
+    <section class="td-summary" aria-label="Tour summary">
+      <div class="td-summary__item">
+        <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+        <div>
+          <strong><%= loc || "Destination" %></strong>
+          <span>Destination<%= locType ? (" · " + locType) : "" %></span>
+        </div>
+      </div>
+      <div class="td-summary__item">
+        <i class="fa-regular fa-calendar-days" aria-hidden="true"></i>
+        <div>
+          <strong><%= durationLabel %></strong>
+          <span>Duration</span>
+        </div>
+      </div>
+      <div class="td-summary__item">
+        <i class="fa-solid fa-star" aria-hidden="true"></i>
+        <div>
+          <strong><%= rating ? (rating + " / 5") : "Ask expert" %></strong>
+          <span>Traveller rating</span>
+        </div>
+      </div>
+      <div class="td-summary__item">
+        <i class="fa-solid fa-indian-rupee-sign" aria-hidden="true"></i>
+        <div>
+          <strong><%= priceLabel %></strong>
+          <span>Starting price</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="td-layout">
+      <div class="td-main">
+
+        <% if (gallery.length) { %>
+        <section class="td-card" aria-label="Photo gallery">
+          <h2>Gallery</h2>
+          <p class="td-card__sub">Package photos from this tour.</p>
+          <div class="td-gallery">
+            <% gallery.forEach(function (g, idx) {
+              var isLastThree = gallery.length <= 3 ? true : (idx >= Math.max(0, gallery.length - 3));
+            %>
+              <button type="button" class="td-gallery__item<%= isLastThree ? ' td-gallery__item--captioned' : '' %> js-gallery-open"
+                      data-full="/uploads/<%= g.src %>"
+                      aria-label="Open gallery image <%= idx + 1 %>">
+                <img src="/uploads/<%= g.src %>" alt="<%= g.alt %>" loading="<%= idx === 0 ? 'eager' : 'lazy' %>"
+                     onerror="this.onerror=null;this.src='<%= logoFallback %>';">
+                <% if (isLastThree && g.caption) { %>
+                  <span class="td-gallery__cap"><%= g.caption %></span>
+                <% } %>
+              </button>
+            <% }) %>
+          </div>
+        </section>
+        <% } %>
+
+        <% if (t.description) { %>
+        <section class="td-card">
+          <h2>About This Package</h2>
+          <p class="td-card__sub">Overview shared by our travel experts.</p>
+          <div class="td-desc"><%= t.description %></div>
+        </section>
+        <% } %>
+
+        <section class="td-card" aria-label="Day wise itinerary">
+          <h2>Day-Wise Itinerary</h2>
+          <p class="td-card__sub">Hotels, transfers and sightseeing for this package.</p>
+
+          <% if (!daysList.length) { %>
+            <p class="td-empty">Detailed itinerary will be shared by our travel expert after enquiry.</p>
+          <% } else { %>
+            <div class="td-itin">
+              <% daysList.forEach(function (day) {
+                   var sg = Array.isArray(day.sightseeing) ? day.sightseeing : [];
+              %>
+                <article class="td-day">
+                  <div class="td-day__badge" aria-hidden="true">
+                    <small>DAY</small>
+                    <strong><%= day.day_number %></strong>
+                  </div>
+                  <div class="td-day__body">
+                    <h3><%= day.day_title || ("Day " + day.day_number) %></h3>
+
+                    <% if (day.hotel_name) { %>
+                      <div class="td-day__row">
+                        <i class="fa-solid fa-hotel" aria-hidden="true"></i>
+                        <div>
+                          <strong>Hotel:</strong> <%= day.hotel_name %>
+                          <% if (day.hotel_desc) { %><div><%= day.hotel_desc %></div><% } %>
+                        </div>
+                      </div>
+                    <% } %>
+
+                    <% if (day.transfer_text) { %>
+                      <div class="td-day__row">
+                        <i class="fa-solid fa-van-shuttle" aria-hidden="true"></i>
+                        <div><strong>Transfer:</strong> <%= day.transfer_text %></div>
+                      </div>
+                    <% } %>
+
+                    <% if (sg.length) { %>
+                      <div class="td-day__row">
+                        <i class="fa-solid fa-camera" aria-hidden="true"></i>
+                        <strong>Sightseeing</strong>
+                      </div>
+                      <ul class="td-day__sg">
+                        <% sg.forEach(function (item) {
+                             var label = item.title || item.description;
+                             if (!label) return;
+                        %>
+                          <li>
+                            <i class="fa-solid fa-check" aria-hidden="true"></i>
+                            <span>
+                              <%= item.title || "" %>
+                              <% if (item.title && item.description) { %> — <% } %>
+                              <%= item.description || "" %>
+                            </span>
+                          </li>
+                        <% }) %>
+                      </ul>
+                    <% } %>
+                  </div>
+                </article>
+              <% }) %>
+            </div>
+          <% } %>
+        </section>
+
+        <% if (includes.length) { %>
+        <section class="td-card td-card--mobile-only">
+          <h2>Package Includes</h2>
+          <div class="td-includes">
+            <% includes.forEach(function (inc) { %>
+              <div class="td-includes__item">
+                <i class="fa-solid <%= inc.icon || 'fa-check' %>" aria-hidden="true"></i>
+                <span><%= inc.label %></span>
+              </div>
+            <% }) %>
+          </div>
+        </section>
+        <% } %>
+
+        <% if (excludes.length) { %>
+        <section class="td-card td-card--mobile-only">
+          <h2>Package Excludes</h2>
+          <div class="td-excludes">
+            <% excludes.forEach(function (ex) { %>
+              <div class="td-excludes__item">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                <span><%= ex %></span>
+              </div>
+            <% }) %>
+          </div>
+        </section>
+        <% } %>
+
+        <%- include("../partials/advertisement.ejs", { position: "tour_detail" }) %>
+
+        <section class="td-card td-why">
+          <h2>Why Choose <%= brandName %>?</h2>
+          <div class="td-why__grid">
+            <div><i class="fa-solid fa-tags"></i><span>Best Price Focus</span></div>
+            <div><i class="fa-solid fa-certificate"></i><span>Trusted Planning</span></div>
+            <div><i class="fa-solid fa-users"></i><span>Happy Travellers</span></div>
+            <div><i class="fa-solid fa-lock"></i><span>Secure Support</span></div>
+            <div><i class="fa-solid fa-hotel"></i><span>Verified Hotels</span></div>
+            <div><i class="fa-solid fa-headset"></i><span>24x7 Assistance</span></div>
+          </div>
+        </section>
+
+        <section class="td-card td-faq">
+          <h2>Common Questions</h2>
+          <p class="td-card__sub">Generic booking help — package specifics are confirmed by our team.</p>
+          <details>
+            <summary>How do I book this package?</summary>
+            <p>Tap Book Now to share travel dates and travellers, or send a free quote request / WhatsApp message. Our expert will confirm availability and final pricing.</p>
+          </details>
+          <details>
+            <summary>Can the itinerary be customised?</summary>
+            <p>Yes. Share your preferred dates, hotel category and group size. We customise wherever possible without changing the core destination plan.</p>
+          </details>
+          <details>
+            <summary>How soon will I get a response?</summary>
+            <p>We usually reply within a few working hours on call or WhatsApp during business hours.</p>
+          </details>
+        </section>
+
+      </div>
+
+      <aside class="td-side">
+        <div class="td-side-sticky">
+
+          <% if (includes.length) { %>
+          <section class="td-card">
+            <h2>Package Includes</h2>
+            <div class="td-includes">
+              <% includes.forEach(function (inc) { %>
+                <div class="td-includes__item">
+                  <i class="fa-solid <%= inc.icon || 'fa-check' %>" aria-hidden="true"></i>
+                  <span><%= inc.label %></span>
+                </div>
+              <% }) %>
+            </div>
+          </section>
+          <% } %>
+
+          <% if (excludes.length) { %>
+          <section class="td-card">
+            <h2>Package Excludes</h2>
+            <div class="td-excludes">
+              <% excludes.forEach(function (ex) { %>
+                <div class="td-excludes__item">
+                  <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                  <span><%= ex %></span>
+                </div>
+              <% }) %>
+            </div>
+          </section>
+          <% } %>
+
+          <div class="td-card" id="tdQuote">
+            <div class="td-side-card">
+              <h3>Get Free Quote</h3>
+              <form class="td-quote" id="tdQuoteForm" novalidate>
+                <input type="hidden" name="tourId" value="<%= t.id %>">
+                <input type="hidden" name="tourName" value="<%= t.title %>">
+                <label class="visually-hidden" for="tdName">Name</label>
+                <input id="tdName" name="name" type="text" placeholder="Your name" autocomplete="name">
+                <label class="visually-hidden" for="tdMobile">Mobile</label>
+                <input id="tdMobile" name="mobile" type="tel" placeholder="Mobile number*" required autocomplete="tel">
+                <label class="visually-hidden" for="tdMessage">Message</label>
+                <textarea id="tdMessage" name="message" placeholder="Travel month / travellers (optional)"></textarea>
+                <button type="submit" class="td-btn td-btn--gold" id="tdQuoteBtn">
+                  GET FREE QUOTE / WHATSAPP
+                </button>
+                <div class="td-quote__msg" id="tdQuoteMsg" role="status" aria-live="polite"></div>
+              </form>
+            </div>
+          </div>
+
+          <div class="td-card td-help">
+            <div class="td-side-card">
+              <h3>Still Planning?</h3>
+              <p>Talk to a <%= brandName %> expert for hotels, transfers and the best departure dates.</p>
+              <div class="td-help__links">
+                <% if (c.phoneTel) { %>
+                <a class="td-btn td-btn--navy" href="tel:<%= c.phoneTel %>">
+                  <i class="fa-solid fa-phone" aria-hidden="true"></i> Call Now
+                </a>
+                <% } %>
+                <% if (waHref) { %>
+                <a class="td-btn td-btn--wa" href="<%= waHref %>" target="_blank" rel="noopener noreferrer">
+                  <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp Us
+                </a>
+                <% } %>
+                <button type="button" class="td-btn td-btn--ghost js-open-booking">Book Online</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </aside>
+    </div>
+
+    <% if (related.length) { %>
+    <section class="td-card td-related" aria-label="Related tours">
+      <h2>Related Packages</h2>
+      <p class="td-card__sub">More options<%= loc ? (" in " + loc) : "" %>.</p>
+      <div class="td-related__grid">
+        <% related.forEach(function (rt) {
+          var rDays = parseInt(String(rt.days == null ? "" : rt.days).replace(/[^\d].*$/, ""), 10);
+          if (!Number.isFinite(rDays) || rDays < 1) rDays = 1;
+          var rNights = Math.max(rDays - 1, 0);
+        %>
+          <a class="td-related__card" href="/tour/<%= rt.id %>">
+            <% if (rt.image1) { %>
+              <img src="/uploads/<%= rt.image1 %>" alt="<%= rt.title %>" loading="lazy"
+                   onerror="this.onerror=null;this.src='<%= logoFallback %>';">
+            <% } else { %>
+              <img src="<%= logoFallback %>" alt="" loading="lazy">
+            <% } %>
+            <div class="body">
+              <h3><%= rt.title %></h3>
+              <p class="td-related__sub"><%= loc || rt.location_name || "Package" %> · <%= rNights %>N/<%= rDays %>D</p>
+              <div class="td-related__incs" aria-hidden="true">
+                <i class="fa-solid fa-plane"></i>
+                <i class="fa-solid fa-hotel"></i>
+                <i class="fa-solid fa-utensils"></i>
+              </div>
+              <p class="td-related__price">
+                <% if (rt.price) { %>₹<%= Number(rt.price).toLocaleString("en-IN") %> <small>per adult</small><% } else { %>On request<% } %>
+              </p>
+            </div>
+          </a>
+        <% }) %>
+      </div>
+    </section>
+    <% } %>
+
+  </div>
+
+  <div class="td-sticky-cta" role="region" aria-label="Quick contact">
+    <% if (c.phoneTel) { %>
+    <a class="td-btn td-btn--navy" href="tel:<%= c.phoneTel %>" aria-label="Call now">
+      <i class="fa-solid fa-phone" aria-hidden="true"></i> Call
+    </a>
+    <% } %>
+    <% if (waHref) { %>
+    <a class="td-btn td-btn--wa" href="<%= waHref %>" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+      <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp
+    </a>
+    <% } %>
+    <a class="td-btn td-btn--gold" href="#tdQuote">Quote</a>
+  </div>
+
+  <div class="td-lightbox" id="tdLightbox" role="dialog" aria-modal="true" aria-label="Image preview" hidden>
+    <button type="button" class="td-lightbox__close" id="tdLightboxClose" aria-label="Close gallery">&times;</button>
+    <img id="tdLightboxImg" src="" alt="">
+  </div>
+
+  <div class="booking-modal" id="bookingModal" aria-hidden="true">
+    <div class="booking-container">
+      <form id="bookingForm" action="/booking" method="POST">
+        <input type="hidden" id="tourId" name="tourId" value="<%= t.id %>">
+        <input type="hidden" id="tourName" name="tourName" value="<%= t.title %>">
+        <input type="hidden" id="pricePerAdult" name="pricePerAdult" value="<%= t.price %>">
+
+        <div class="booking-header">
+          <h2>Travel Details</h2>
+          <span id="closeModal" role="button" tabindex="0" aria-label="Close booking form">&times;</span>
+        </div>
+
+        <div class="booking-content">
+          <div class="booking-left">
+            <div class="booking-grid">
+              <div class="input-box">
+                <label for="joiningPoint">Joining Point</label>
+                <select id="joiningPoint" name="joiningPoint" required>
+                  <option value="">Select Joining Point</option>
+                  <option value="Joining Direct">Joining Direct</option>
+                  <% points.forEach(function (point) { %>
+                    <option value="<%= point.joining_point %>"><%= point.joining_point %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="input-box">
+                <label for="travelDate">Date Of Travel</label>
+                <input type="date" id="travelDate" name="travelDate" required>
+              </div>
+            </div>
+
+            <hr>
+            <h3>Travellers</h3>
+            <div id="roomsContainer">
+              <div class="room">
+                <div class="room-header"><h4 class="room-title">Room 1</h4></div>
+                <div class="traveller-grid">
+                  <div class="traveller-box">
+                    <p>Adult</p>
+                    <div class="counter">
+                      <button type="button" class="minus" aria-label="Decrease adults">-</button>
+                      <input type="text" name="adults" value="2" readonly>
+                      <button type="button" class="plus" aria-label="Increase adults">+</button>
+                    </div>
+                  </div>
+                  <div class="traveller-box">
+                    <p>Child</p>
+                    <div class="counter">
+                      <button type="button" class="minus" aria-label="Decrease children">-</button>
+                      <input type="text" name="children" value="0" readonly>
+                      <button type="button" class="plus" aria-label="Increase children">+</button>
+                    </div>
+                  </div>
+                  <div class="traveller-box">
+                    <p>Without Bed</p>
+                    <div class="counter">
+                      <button type="button" class="minus" aria-label="Decrease without bed">-</button>
+                      <input type="text" name="withoutBed" value="0" readonly>
+                      <button type="button" class="plus" aria-label="Increase without bed">+</button>
+                    </div>
+                  </div>
+                  <div class="traveller-box">
+                    <p>Infant</p>
+                    <div class="counter">
+                      <button type="button" class="minus" aria-label="Decrease infants">-</button>
+                      <input type="text" name="infants" value="0" readonly>
+                      <button type="button" class="plus" aria-label="Increase infants">+</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" id="addRoom" class="add-room">+ Add Room</button>
+
+            <hr>
+            <h3>Contact Details</h3>
+            <div class="booking-grid">
+              <div class="input-box">
+                <label for="mobile">Mobile</label>
+                <input type="tel" id="mobile" name="mobile" placeholder="Enter Mobile Number" required>
+              </div>
+              <div class="input-box">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="Enter Email Address" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="booking-right">
+            <div class="price-card">
+              <h3>Total Price</h3>
+              <h1>₹<span id="totalPrice"><%= t.price %></span></h1>
+              <input type="hidden" id="hiddenPrice" name="totalPrice" value="<%= t.price %>">
+              <input type="hidden" id="totalTravellers" name="totalTravellers" value="2">
+              <p>Price Per Adult : <strong>₹<%= t.price %></strong></p>
+              <hr>
+            </div>
+            <button type="submit" class="book-online">Book Online</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script type="application/ld+json"><%- JSON.stringify(jsonLd).replace(/</g, "\\u003c") %></script>
+
+<style>
+  .visually-hidden {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0);
+    white-space: nowrap; border: 0;
+  }
+</style>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="/public/js/booking.js"></script>
+<script>
+(function () {
+  document.querySelectorAll(".js-open-booking").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var main = document.getElementById("bookNowBtn");
+      if (main) main.click();
+    });
+  });
+
+  var box = document.getElementById("tdLightbox");
+  var img = document.getElementById("tdLightboxImg");
+  var closeBtn = document.getElementById("tdLightboxClose");
+  function openLb(src, alt) {
+    if (!box || !img) return;
+    img.src = src;
+    img.alt = alt || "Tour image";
+    box.hidden = false;
+    box.classList.add("is-open");
+  }
+  function closeLb() {
+    if (!box || !img) return;
+    box.classList.remove("is-open");
+    box.hidden = true;
+    img.src = "";
+  }
+  document.querySelectorAll(".js-gallery-open").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      openLb(btn.getAttribute("data-full"), (btn.querySelector("img") || {}).alt);
+    });
+  });
+  if (closeBtn) closeBtn.addEventListener("click", closeLb);
+  if (box) box.addEventListener("click", function (e) { if (e.target === box) closeLb(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeLb();
+  });
+
+  var form = document.getElementById("tdQuoteForm");
+  var msg = document.getElementById("tdQuoteMsg");
+  var qBtn = document.getElementById("tdQuoteBtn");
+  var sending = false;
+  function showMsg(ok, text) {
+    if (!msg) return;
+    msg.className = "td-quote__msg " + (ok ? "is-ok" : "is-err");
+    msg.textContent = text;
+  }
+  if (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (sending) return;
+      var mobile = (form.mobile.value || "").trim();
+      if (!mobile) {
+        showMsg(false, "Please enter your mobile number.");
+        return;
+      }
+      sending = true;
+      if (qBtn) {
+        qBtn.disabled = true;
+        qBtn.dataset.prev = qBtn.innerHTML;
+        qBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
+      }
+      fetch("/api/callback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          name: (form.name.value || "").trim(),
+          mobile: mobile,
+          message: (form.message.value || "").trim(),
+          tourId: form.tourId.value,
+          tourName: form.tourName.value,
+          source: "tour-detail-quote"
+        })
+      })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (res) {
+          if (res.ok && res.d && res.d.success) {
+            showMsg(true, "Thank you! Our travel expert will contact you shortly.");
+            form.reset();
+          } else {
+            showMsg(false, (res.d && res.d.message) || "Something went wrong. Please try again.");
+          }
+        })
+        .catch(function () {
+          showMsg(false, "Network error. Please try again or WhatsApp us.");
+        })
+        .finally(function () {
+          sending = false;
+          if (qBtn) {
+            qBtn.disabled = false;
+            qBtn.innerHTML = qBtn.dataset.prev || "Submit Enquiry";
+          }
+        });
+    });
+  }
+})();
+</script>

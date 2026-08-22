@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include("../includes/admin-head-plain.ejs", {
+    pageTitle: ((typeof ad !== "undefined" && ad && ad.id) ? "Edit Advertisement" : "Add Advertisement") + " · Swayogi Admin"
+  }) %>
+</head>
+<body>
+<div class="admin-container">
+  <%- include("../includes/admin-sidebar.ejs", { adminPage: "ads" }) %>
+  <div class="main">
+    <%- include("../includes/admin-topbar.ejs", {
+      topbarTitle: (typeof ad !== "undefined" && ad && ad.id) ? "Edit Advertisement" : "Add Advertisement"
+    }) %>
+
+    <div class="content pcx-root" style="max-width:760px;">
+      <%
+        var isEdit = typeof ad !== "undefined" && ad && ad.id;
+        var missing = typeof notFound !== "undefined" && notFound;
+        var err = typeof formError !== "undefined" && formError ? formError : null;
+        var fv = typeof formValues !== "undefined" && formValues ? formValues : null;
+        function val(key, fallback) {
+          if (fv && fv[key] != null && String(fv[key]) !== "") return fv[key];
+          if (isEdit && ad && ad[key] != null) {
+            if ((key === "start_date" || key === "end_date") && ad[key]) {
+              try {
+                var d = new Date(ad[key]);
+                if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+              } catch (e) {}
+              return String(ad[key]).slice(0, 10);
+            }
+            return ad[key];
+          }
+          return fallback == null ? "" : fallback;
+        }
+        function escAttr(v) {
+          return String(v == null ? "" : v)
+            .replace(/&/g, "&amp;")
+            .replace(/"/g, "&quot;")
+            .replace(/</g, "&lt;");
+        }
+        var statusVal = String(val("status", "Active"));
+        var isActive = statusVal.toLowerCase() === "active";
+        var posList = (typeof positions !== "undefined" && positions) ? positions : [];
+      %>
+
+      <div class="pcx-head">
+        <div>
+          <h2><%= isEdit ? "Edit Advertisement" : "Add Advertisement" %></h2>
+          <p>Upload a banner image and choose where it should appear.</p>
+        </div>
+        <a href="/admin/advertisements" class="pcx-btn pcx-btn-ghost pcx-btn-sm">← Back</a>
+      </div>
+
+      <% if (missing && !isEdit) { %>
+        <div class="pcx-card" style="text-align:center;padding:28px 20px;">
+          <h2>Advertisement not found.</h2>
+          <p class="sub">The advertisement you tried to edit does not exist or was deleted.</p>
+          <a href="/admin/advertisements" class="pcx-btn pcx-btn-main">Back to Advertisements</a>
+        </div>
+      <% } else { %>
+
+        <% if (err) { %>
+          <div class="pcx-toast err">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <%= err %>
+          </div>
+        <% } %>
+
+        <div class="pcx-card">
+          <form
+            id="adsForm"
+            method="POST"
+            enctype="multipart/form-data"
+            action="<%= isEdit ? ('/admin/advertisements/' + ad.id + '/update') : '/admin/advertisements/add' %>"
+            novalidate
+          >
+            <label class="pcx-field">
+              <span>Title</span>
+              <input type="text" name="title" required maxlength="255" value="<%= escAttr(val('title', '')) %>" placeholder="Summer offer banner">
+            </label>
+
+            <label class="pcx-field">
+              <span>Position</span>
+              <select name="position" required>
+                <option value="">Select position</option>
+                <% posList.forEach(function (p) { %>
+                  <option value="<%= p.value %>" <%= String(val('position','')) === p.value ? 'selected' : '' %>><%= p.label %></option>
+                <% }) %>
+              </select>
+            </label>
+
+            <label class="pcx-field">
+              <span>Link URL (optional)</span>
+              <input type="text" name="link_url" value="<%= escAttr(val('link_url', '')) %>" placeholder="https://example.com or /tour">
+              <small>http/https or internal path. Leave empty for a non-clickable banner.</small>
+            </label>
+
+            <label class="pcx-field">
+              <span>Image <%= isEdit ? "(leave empty to keep current)" : "" %></span>
+              <input type="file" name="adImage" accept="image/jpeg,image/png,image/webp,image/gif" <%= isEdit ? "" : "required" %>>
+              <% if (isEdit && ad.image) { %>
+                <div style="margin-top:10px;max-width:280px;border-radius:12px;border:1px solid #e4eaf1;overflow:hidden;">
+                  <img src="/uploads/<%= ad.image %>" alt="<%= escAttr(ad.title || 'Advertisement') %>" style="display:block;width:100%;height:auto;">
+                </div>
+              <% } %>
+            </label>
+
+            <div class="pcx-grid">
+              <label class="pcx-field">
+                <span>Status</span>
+                <select name="status">
+                  <option value="Active" <%= isActive ? "selected" : "" %>>Active</option>
+                  <option value="Inactive" <%= !isActive ? "selected" : "" %>>Inactive</option>
+                </select>
+              </label>
+              <label class="pcx-field">
+                <span>Sort order</span>
+                <input type="number" name="sort_order" value="<%= escAttr(val('sort_order', 0)) %>" step="1">
+                <small>Lower numbers appear first.</small>
+              </label>
+            </div>
+
+            <div class="pcx-grid">
+              <label class="pcx-field">
+                <span>Start date (optional)</span>
+                <input type="date" name="start_date" value="<%= escAttr(val('start_date', '')) %>">
+              </label>
+              <label class="pcx-field">
+                <span>End date (optional)</span>
+                <input type="date" name="end_date" value="<%= escAttr(val('end_date', '')) %>">
+              </label>
+            </div>
+
+            <div class="pcx-actions">
+              <button type="submit" class="pcx-btn pcx-btn-main" id="adsSubmitBtn">
+                <%= isEdit ? "Update Advertisement" : "Create Advertisement" %>
+              </button>
+              <a href="/admin/advertisements" class="pcx-btn pcx-btn-ghost">Cancel</a>
+            </div>
+          </form>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("adsForm");
+  var btn = document.getElementById("adsSubmitBtn");
+  var submitting = false;
+  var isEdit = <%= (typeof ad !== "undefined" && ad && ad.id) ? "true" : "false" %>;
+
+  if (form && btn) {
+    form.addEventListener("submit", function (e) {
+      if (submitting) {
+        e.preventDefault();
+        return;
+      }
+      var title = (form.querySelector('[name="title"]') || {}).value || "";
+      var position = (form.querySelector('[name="position"]') || {}).value || "";
+      var fileInput = form.querySelector('[name="adImage"]');
+      if (!String(title).trim()) {
+        e.preventDefault();
+        alert("Title is required.");
+        return;
+      }
+      if (!position) {
+        e.preventDefault();
+        alert("Please select a position.");
+        return;
+      }
+      if (!isEdit && fileInput && !fileInput.files.length) {
+        e.preventDefault();
+        alert("Advertisement image is required.");
+        return;
+      }
+      submitting = true;
+      btn.disabled = true;
+      btn.innerHTML = isEdit
+        ? '<i class="fa-solid fa-spinner fa-spin"></i> Updating...'
+        : '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+    });
+  }
+
+  var sidebar = document.getElementById("sidebar");
+  var menuToggle = document.getElementById("menuToggle");
+  var closeSidebar = document.getElementById("closeSidebar");
+  if (menuToggle && sidebar) menuToggle.onclick = function () { sidebar.classList.add("active"); };
+  if (closeSidebar && sidebar) closeSidebar.onclick = function () { sidebar.classList.remove("active"); };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,323 @@
+<% layout('/layouts/boilerplate.ejs') -%>
+<link rel="stylesheet" href="/css/tour-modern.css">
+
+<section class="tour-details">
+
+    <div class="tour-left">
+
+        <div class="tour-image">
+            <div class="main-image">
+                <img src="/uploads/<%= tour.image1 %>" alt="<%= tour.title %>">
+            </div>
+            <div class="small-images">
+                <% if (tour.image2) { %>
+                <img src="/uploads/<%= tour.image2 %>" alt="<%= tour.title %>">
+                <% } %>
+                <% if (tour.image3) { %>
+                <img src="/uploads/<%= tour.image3 %>" alt="<%= tour.title %>">
+                <% } %>
+            </div>
+        </div>
+
+        <div class="tour-content">
+
+            <h1><%= tour.title %></h1>
+
+            <div class="tour-info">
+                <span>
+                    <i class="fa-solid fa-users"></i>
+                    <%= tour.views %>
+                </span>
+                <span>
+                    <i class="fa-regular fa-clock"></i>
+                    <%= tour.days %>D / <%= tour.days - 1 %>N
+                </span>
+            </div>
+
+            <div class="tour-buttons">
+                <button id="detailsBtn" class="active" type="button">
+                    <i class="fa-solid fa-circle-info"></i>
+                    Details
+                </button>
+                <button id="locationBtn" type="button">
+                    <i class="fa-solid fa-location-dot"></i>
+                    Location
+                </button>
+                <button id="reviewsBtn" type="button">
+                    <i class="fa-solid fa-star"></i>
+                    Reviews
+                </button>
+            </div>
+
+            <div id="detailsSection">
+                <% if (false) { %>
+                <div class="overview-box">
+                    <h2>Destination Overview</h2>
+                    <div class="overview-grid">
+                        <div class="overview-card">
+                            <div class="icon"><i class="fa-solid fa-plane-departure"></i></div>
+                            <div>
+                                <p>Departure From</p>
+                                <h3>New Delhi</h3>
+                            </div>
+                        </div>
+                        <div class="overview-card">
+                            <div class="icon"><i class="fa-solid fa-plane-arrival"></i></div>
+                            <div>
+                                <p>Arrival</p>
+                                <h3><%= tour.location_name %> <%= tour.location_type %></h3>
+                            </div>
+                        </div>
+                        <div class="overview-card">
+                            <div class="icon"><i class="fa-solid fa-bus"></i></div>
+                            <div>
+                                <p>Transportation</p>
+                                <h3>Bus / Flight</h3>
+                            </div>
+                        </div>
+                        <div class="overview-card">
+                            <div class="icon"><i class="fa-solid fa-hotel"></i></div>
+                            <div>
+                                <p>Accommodation</p>
+                                <h3>4 Star Hotel</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <% } %>
+
+                <div class="tour-description">
+                    <h2>Description</h2>
+                    <p><%= tour.description %></p>
+                </div>
+            </div>
+
+            <div id="locationSection" style="display:none;">
+                <div class="overview-box">
+                    <h2>Tour Location</h2>
+                    <iframe
+                        src="https://maps.google.com/maps?q=<%= encodeURIComponent(tour.location || '') %>&t=&z=13&ie=UTF8&iwloc=&output=embed"
+                        width="100%" height="450" style="border:0; border-radius:20px;"></iframe>
+                </div>
+            </div>
+
+            <div id="reviewsSection" style="display:none;">
+                <div class="overview-box">
+                    <h2>Reviews</h2>
+                    <p>No reviews available yet.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="tour-right">
+        <div class="booking-card">
+            <div class="booking-top">
+                <p><i class="fa-solid fa-location-dot"></i> Tour Available</p>
+                <h3>Book Your Trip Today</h3>
+            </div>
+
+            <div class="price-card">
+                <% const newPrice = parseInt(tour.price); const oldPrice = Math.round(newPrice / 0.9); %>
+                <span class="old-price">₹<%= oldPrice %></span>
+                <span class="discount">10% OFF</span>
+                <div class="new-price">₹<%= newPrice %></div>
+                <div class="sub-text">Starting price per adult</div>
+            </div>
+
+            <button class="book-btn book-now-btn" id="bookNowBtn" type="button">
+                Book Now
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+
+        <% if (tour.brochure) { %>
+        <a href="/brochures/<%= tour.brochure %>" download class="brochure-btn">Download Brochure</a>
+        <% } %>
+    </div>
+</section>
+
+<div class="wrapper">
+    <div class="days-sidebar">
+        <% itinerary.forEach((day, index) => { %>
+        <button class="day-btn <%= index === 0 ? 'active' : '' %>" data-day="<%= index %>" type="button">
+            Day <%= day.day_number %>
+        </button>
+        <% }) %>
+    </div>
+
+    <div class="timeline-section">
+        <% itinerary.forEach((day, index) => { %>
+        <div class="day-card <%= index === 0 ? 'active' : '' %>">
+            <div class="day-header">
+                <div class="day-left">
+                    <div class="badge">Day <%= day.day_number %></div>
+                    <div class="day-title"><%= day.day_title %></div>
+                </div>
+                <i class="fa-solid fa-chevron-down arrow"></i>
+            </div>
+
+            <div class="day-body">
+                <div class="info-box">
+                    <div class="info-top">
+                        <div class="icon-box"><i class="fa-solid fa-car-side"></i></div>
+                        <div class="info-title">Transfer</div>
+                    </div>
+                    <div class="info-text"><%= day.transfer_text %></div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-top">
+                        <div class="icon-box"><i class="fa-solid fa-hotel"></i></div>
+                        <div class="info-title">Hotel</div>
+                    </div>
+                    <div class="hotel-wrapper">
+                        <img src="/uploads/<%= tour.hotel_image %>" alt="Hotel">
+                        <div class="hotel-details">
+                            <h4><%= day.hotel_name %></h4>
+                            <p><%= day.hotel_desc %></p>
+                        </div>
+                    </div>
+                    <div class="note"><span>Note:</span> Hotels will be same or similar.</div>
+                </div>
+            </div>
+        </div>
+        <% }) %>
+    </div>
+
+    <div class="right-panel">
+        <%- include('../partials/package-includes') %>
+        <div class="callback-card">
+            <div class="callback-header">Want us to call you?</div>
+            <div class="form-box">
+                <div class="input-box">
+                    <input type="text" placeholder="Mobile Number">
+                </div>
+                <div class="input-box">
+                    <input type="email" placeholder="Enter Mail ID">
+                </div>
+                <div class="check">
+                    <input type="checkbox" checked>
+                    <p>I accept the Privacy Policy and authorize contact.</p>
+                </div>
+                <button class="callback-btn" type="button">Get a Callback</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="booking-modal" id="bookingModal">
+    <div class="booking-container">
+        <form id="bookingForm" action="/booking" method="POST">
+            <input type="hidden" id="tourId" name="tourId" value="<%= tour.id %>">
+            <input type="hidden" id="tourName" name="tourName" value="<%= tour.title %>">
+            <input type="hidden" id="pricePerAdult" name="pricePerAdult" value="<%= tour.price %>">
+
+            <div class="booking-header">
+                <h2>Travel Details</h2>
+                <span id="closeModal">&times;</span>
+            </div>
+
+            <div class="booking-content">
+                <div class="booking-left">
+                    <div class="booking-grid">
+                        <div class="input-box">
+                            <label>Joining Point</label>
+                            <select id="joiningPoint" name="joiningPoint" required>
+                                <option value="">Select Joining Point</option>
+                                <% if (joiningPoints && joiningPoints.length > 0) { %>
+                                    <option value="Joining Direct">Joining Direct</option>
+                                    <% joiningPoints.forEach(point => { %>
+                                    <option value="<%= point.joining_point %>"><%= point.joining_point %></option>
+                                    <% }) %>
+                                <% } else { %>
+                                    <option value="" disabled>No joining point available</option>
+                                <% } %>
+                            </select>
+                        </div>
+                        <div class="input-box">
+                            <label>Date Of Travel</label>
+                            <input type="date" id="travelDate" name="travelDate" required>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <h3>Travellers</h3>
+                    <div id="roomsContainer">
+                        <div class="room">
+                            <div class="room-header">
+                                <h4 class="room-title">Room 1</h4>
+                            </div>
+                            <div class="traveller-grid">
+                                <div class="traveller-box">
+                                    <p>Adult</p>
+                                    <div class="counter">
+                                        <button type="button" class="minus">-</button>
+                                        <input type="text" name="adults" value="2" readonly>
+                                        <button type="button" class="plus">+</button>
+                                    </div>
+                                </div>
+                                <div class="traveller-box">
+                                    <p>Child</p>
+                                    <div class="counter">
+                                        <button type="button" class="minus">-</button>
+                                        <input type="text" name="children" value="0" readonly>
+                                        <button type="button" class="plus">+</button>
+                                    </div>
+                                </div>
+                                <div class="traveller-box">
+                                    <p>Without Bed</p>
+                                    <div class="counter">
+                                        <button type="button" class="minus">-</button>
+                                        <input type="text" name="withoutBed" value="0" readonly>
+                                        <button type="button" class="plus">+</button>
+                                    </div>
+                                </div>
+                                <div class="traveller-box">
+                                    <p>Infant</p>
+                                    <div class="counter">
+                                        <button type="button" class="minus">-</button>
+                                        <input type="text" name="infants" value="0" readonly>
+                                        <button type="button" class="plus">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" id="addRoom" class="add-room">+ Add Room</button>
+                    <hr>
+                    <h3>Contact Details</h3>
+                    <div class="booking-grid">
+                        <div class="input-box">
+                            <label>Mobile</label>
+                            <input type="tel" id="mobile" name="mobile" placeholder="Enter Mobile Number" required>
+                        </div>
+                        <div class="input-box">
+                            <label>Email</label>
+                            <input type="email" id="email" name="email" placeholder="Enter Email Address" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="booking-right">
+                    <div class="price-card">
+                        <h3>Total Price</h3>
+                        <h1>₹<span id="totalPrice"><%= tour.price %></span></h1>
+                        <input type="hidden" id="hiddenPrice" name="totalPrice" value="<%= tour.price %>">
+                        <input type="hidden" id="totalTravellers" name="totalTravellers" value="2">
+                        <p>Price Per Adult : <strong>₹<%= tour.price %></strong></p>
+                        <hr>
+                    </div>
+                    <button type="submit" class="book-online">Book Online</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="/public/js/tour.js"></script>
+<script src="/public/js/booking.js"></script>
+<script src="/public/js/leads.js"></script>

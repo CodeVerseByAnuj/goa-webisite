@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include("../includes/admin-head-plain.ejs", { pageTitle: "SEO Manager · Swayogi Admin" }) %>
+</head>
+<body>
+<div class="admin-container">
+  <%- include("../includes/admin-sidebar.ejs", { adminPage: "seo" }) %>
+  <div class="main">
+    <%- include("../includes/admin-topbar.ejs", { topbarTitle: "SEO Manager" }) %>
+
+    <div class="content pcx-root">
+      <%
+        function decodeEntities(v) {
+          var s = String(v == null ? "" : v);
+          var prev = "";
+          while (s !== prev) {
+            prev = s;
+            s = s
+              .replace(/&amp;/gi, "&")
+              .replace(/&lt;/gi, "<")
+              .replace(/&gt;/gi, ">")
+              .replace(/&quot;/gi, '"')
+              .replace(/&#0*39;/g, "'")
+              .replace(/&apos;/gi, "'");
+          }
+          return s;
+        }
+        function escAttr(v) {
+          return decodeEntities(v)
+            .replace(/&/g, "&amp;")
+            .replace(/"/g, "&quot;")
+            .replace(/</g, "&lt;");
+        }
+        function escText(v) {
+          return decodeEntities(v)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;");
+        }
+        var st = (typeof storage !== "undefined" && storage) ? storage : null;
+      %>
+
+      <div class="pcx-banner">
+        <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#d4af37;font-weight:700;">Admin · SEO</div>
+        <h1>Search Engine Settings</h1>
+        <p>Manage meta title, description, keywords and social image. Saved to MySQL.</p>
+        <span class="pcx-pill"><i class="fa-brands fa-google"></i> <%= pageKeys.length %> Pages</span>
+      </div>
+
+      <div id="seoToastHost">
+        <% if (typeof saved !== "undefined" && saved) { %>
+          <div class="pcx-toast"><i class="fa-solid fa-circle-check"></i> SEO updated successfully.</div>
+        <% } else if (typeof saveError !== "undefined" && saveError) { %>
+          <div class="pcx-toast err"><i class="fa-solid fa-circle-exclamation"></i> <%= escText(saveError) %></div>
+        <% } %>
+      </div>
+
+      <% if (st) { %>
+        <div class="pcx-note">
+          <strong>Storage:</strong> <%= escText(st.label || st.mode) %>
+          <% if (st.path) { %> · <code style="font-size:11px;"><%= escText(st.path) %></code><% } %>
+          <% if (st.lastSaveAt) { %> · Last save: <strong><%= escText(st.lastSaveAt) %></strong><% } %>
+        </div>
+      <% } %>
+
+      <div class="pcx-note">
+        <strong>Best practice:</strong> Titles 50–60 chars, descriptions 150–160. SEO save updates <code>seo_json</code> only.
+      </div>
+
+      <div class="pcx-actions">
+        <button type="submit" form="seoForm" class="pcx-btn pcx-btn-gold" id="seoSaveBtnTop">
+          <i class="fa-solid fa-floppy-disk"></i> Save All SEO
+        </button>
+        <a class="pcx-btn pcx-btn-ghost" href="/admin/page-content">
+          <i class="fa-solid fa-pen-to-square"></i> Page Content
+        </a>
+      </div>
+
+      <form id="seoForm" action="/admin/seo" method="POST">
+        <% pageKeys.forEach(function(key){ var p = pages[key]; var seo = (p && p.seo) ? p.seo : {}; %>
+          <section class="pcx-card seo-block" data-page="<%= key %>">
+            <div class="pcx-head">
+              <h3 style="margin:0;"><%= escText(p.label) %></h3>
+              <span class="pcx-url-pill"><%= escText(p.url) %></span>
+            </div>
+
+            <label class="pcx-field">
+              <span>Meta Title (browser tab + Google)</span>
+              <input type="text" name="title_<%= key %>" class="js-seo-title" data-max="60" value="<%= escAttr(seo.title) %>">
+              <span class="pcx-count js-count-title"></span>
+            </label>
+
+            <label class="pcx-field">
+              <span>Meta Description</span>
+              <textarea name="description_<%= key %>" class="js-seo-desc" data-max="160" rows="3"><%= escText(seo.description) %></textarea>
+              <span class="pcx-count js-count-desc"></span>
+            </label>
+
+            <div class="pcx-grid">
+              <label class="pcx-field">
+                <span>Keywords</span>
+                <input type="text" name="keywords_<%= key %>" value="<%= escAttr(seo.keywords) %>">
+              </label>
+              <label class="pcx-field">
+                <span>Social Share Image (OG)</span>
+                <input type="text" name="ogImage_<%= key %>" value="<%= escAttr(seo.ogImage) %>" placeholder="/uploads/og-image.jpg">
+              </label>
+            </div>
+
+            <div class="pcx-grid">
+              <label class="pcx-field">
+                <span>Slug (optional)</span>
+                <input type="text" name="slug_<%= key %>" value="<%= escAttr(seo.slug) %>" placeholder="e.g. domestic-tours">
+              </label>
+              <label class="pcx-field">
+                <span>Canonical URL</span>
+                <input type="text" name="canonical_<%= key %>" value="<%= escAttr(seo.canonical) %>" placeholder="https://swayogitravels.com/...">
+              </label>
+            </div>
+
+            <div class="pcx-grid">
+              <label class="pcx-field">
+                <span>OG Title</span>
+                <input type="text" name="ogTitle_<%= key %>" value="<%= escAttr(seo.ogTitle) %>" placeholder="Defaults to meta title if blank">
+              </label>
+              <label class="pcx-field">
+                <span>Robots</span>
+                <input type="text" name="robots_<%= key %>" value="<%= escAttr(seo.robots || 'index, follow') %>" placeholder="index, follow">
+              </label>
+            </div>
+
+            <label class="pcx-field">
+              <span>OG Description</span>
+              <textarea name="ogDescription_<%= key %>" rows="2" placeholder="Defaults to meta description if blank"><%= escText(seo.ogDescription) %></textarea>
+            </label>
+
+            <div class="pcx-serp">
+              <div class="u">swayogitravels.com<%= p.url === "/" ? "" : p.url %></div>
+              <div class="t js-serp-title"></div>
+              <div class="d js-serp-desc"></div>
+            </div>
+          </section>
+        <% }); %>
+
+        <div class="pcx-actions pcx-actions--sticky">
+          <button type="submit" class="pcx-btn pcx-btn-gold" id="seoSaveBtn">
+            <i class="fa-solid fa-floppy-disk"></i> Save All SEO
+          </button>
+          <a class="pcx-btn pcx-btn-ghost" href="/admin/page-content">
+            <i class="fa-solid fa-pen-to-square"></i> Page Content
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var mt = document.getElementById('menuToggle');
+  var sb = document.getElementById('sidebar');
+  if (mt && sb) mt.addEventListener('click', function () { sb.classList.toggle('active'); });
+  var cb = document.getElementById('closeSidebar');
+  if (cb && sb) cb.addEventListener('click', function () { sb.classList.remove('active'); });
+
+  document.querySelectorAll('.seo-block').forEach(function (block) {
+    var title = block.querySelector('.js-seo-title');
+    var desc = block.querySelector('.js-seo-desc');
+    var cTitle = block.querySelector('.js-count-title');
+    var cDesc = block.querySelector('.js-count-desc');
+    var sTitle = block.querySelector('.js-serp-title');
+    var sDesc = block.querySelector('.js-serp-desc');
+
+    function count(el, out) {
+      if (!el || !out) return;
+      var max = parseInt(el.getAttribute('data-max'), 10) || 0;
+      var len = el.value.length;
+      out.textContent = len + ' / ' + max + ' characters';
+      out.classList.toggle('over', len > max);
+    }
+
+    function sync() {
+      count(title, cTitle);
+      count(desc, cDesc);
+      if (sTitle && title) sTitle.textContent = title.value || 'Page title preview';
+      if (sDesc && desc) sDesc.textContent = desc.value || 'Meta description preview will appear here.';
+    }
+
+    if (title) title.addEventListener('input', sync);
+    if (desc) desc.addEventListener('input', sync);
+    sync();
+  });
+
+  var form = document.getElementById('seoForm');
+  var host = document.getElementById('seoToastHost');
+  var saving = false;
+  function showToast(ok, message) {
+    if (!host) return;
+    host.innerHTML = '<div class="pcx-toast' + (ok ? '' : ' err') + '"><i class="fa-solid ' + (ok ? 'fa-circle-check' : 'fa-circle-exclamation') + '"></i><span></span></div>';
+    host.querySelector('span').textContent = message;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function restoreSeoBtn(btn) {
+    if (!btn) return;
+    btn.disabled = false;
+    btn.innerHTML = btn.dataset.prev || '<i class="fa-solid fa-floppy-disk"></i> Save All SEO';
+  }
+
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (saving) return;
+      saving = true;
+      var btn = document.getElementById('seoSaveBtn') || document.getElementById('seoSaveBtnTop');
+      var btnTop = document.getElementById('seoSaveBtnTop');
+      var btnBottom = document.getElementById('seoSaveBtn');
+      [btn, btnTop, btnBottom].forEach(function (b) {
+        if (!b) return;
+        b.disabled = true;
+        b.dataset.prev = b.innerHTML;
+        b.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving SEO...';
+      });
+      fetch('/admin/seo?ajax=1', {
+        method: 'POST',
+        body: new URLSearchParams(new FormData(form)),
+        credentials: 'same-origin',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+          'X-Requested-With': 'XMLHttpRequest'
+        }
+      })
+        .then(function (r) {
+          return r.json().then(function (data) {
+            return { ok: r.ok, status: r.status, data: data };
+          }).catch(function () {
+            return { ok: false, status: r.status, data: { message: 'Failed to update SEO.' } };
+          });
+        })
+        .then(function (res) {
+          if (res.status === 401) {
+            showToast(false, 'Session expired. Please log in again.');
+            setTimeout(function () { window.location.href = '/admin?next=/admin/seo'; }, 1000);
+            return;
+          }
+          if (res.ok && res.data && res.data.success) {
+            showToast(true, res.data.message || 'SEO updated successfully.');
+            setTimeout(function () {
+              window.location.href = '/admin/seo?saved=1&t=' + Date.now();
+            }, 600);
+          } else {
+            showToast(false, (res.data && res.data.message) || 'Failed to update SEO.');
+          }
+        })
+        .catch(function () {
+          showToast(false, 'Failed to update SEO.');
+        })
+        .finally(function () {
+          restoreSeoBtn(btn);
+          restoreSeoBtn(btnTop);
+          restoreSeoBtn(btnBottom);
+          saving = false;
+        });
+    });
+  }
+})();
+</script>
+</body>
+</html>

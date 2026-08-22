@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include("../includes/admin-head-plain.ejs", { pageTitle: "Advertisements · Swayogi Admin" }) %>
+</head>
+<body>
+<div class="admin-container">
+  <%- include("../includes/admin-sidebar.ejs", { adminPage: "ads" }) %>
+  <div class="main">
+    <%- include("../includes/admin-topbar.ejs", { topbarTitle: "Advertisement Manager" }) %>
+
+    <div class="content pcx-root">
+      <%
+        function dash(v) {
+          if (v == null) return "—";
+          var s = String(v).trim();
+          if (!s || s === "undefined" || s === "null" || s === "NaN") return "—";
+          return s;
+        }
+        function fmtDate(v) {
+          if (!v) return "—";
+          try {
+            var d = new Date(v);
+            if (isNaN(d.getTime())) {
+              var s = String(v);
+              return s.length >= 10 ? s.slice(0, 10) : "—";
+            }
+            return d.toISOString().slice(0, 10);
+          } catch (e) { return "—"; }
+        }
+        function posLabel(value) {
+          var list = (typeof positions !== "undefined" && positions) ? positions : [];
+          for (var i = 0; i < list.length; i++) {
+            if (list[i].value === value) return list[i].label;
+          }
+          return dash(value);
+        }
+      %>
+
+      <div class="pcx-head">
+        <div>
+          <h2>Advertisements</h2>
+          <p>Manage promotional banners shown on the public website.</p>
+        </div>
+        <div class="pcx-head-actions">
+          <div class="pcx-search">
+            <input type="text" id="adSearch" placeholder="Search advertisements..." autocomplete="off">
+          </div>
+          <a href="/admin/advertisements/add" class="pcx-btn pcx-btn-main">
+            <i class="fa-solid fa-plus"></i> Add Advertisement
+          </a>
+        </div>
+      </div>
+
+      <% if (typeof flash !== "undefined" && flash && flash.text) { %>
+        <div class="pcx-toast <%= flash.ok ? '' : 'err' %>">
+          <i class="fa-solid <%= flash.ok ? 'fa-circle-check' : 'fa-circle-exclamation' %>"></i>
+          <%= flash.text %>
+        </div>
+      <% } %>
+
+      <div class="pcx-card" style="padding:0; overflow:hidden;">
+        <div class="pcx-table-wrap">
+          <table class="pcx-table" id="adsTable">
+            <thead>
+              <tr>
+                <th>Image</th>
+                <th>Title</th>
+                <th>Position</th>
+                <th>Link</th>
+                <th>Status</th>
+                <th>Schedule</th>
+                <th>Sort</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adsBody">
+              <% if (!ads || !ads.length) { %>
+                <tr>
+                  <td colspan="8">No advertisements yet. Click Add Advertisement to create one.</td>
+                </tr>
+              <% } else { %>
+                <% ads.forEach(function (ad) {
+                  var isActive = String(ad.status || "").toLowerCase() === "active";
+                %>
+                  <tr>
+                    <td>
+                      <% if (ad.image) { %>
+                        <img class="pcx-thumb" src="/uploads/<%= ad.image %>" alt="<%= dash(ad.title) %>"
+                             onerror="this.style.display='none'">
+                      <% } else { %>—<% } %>
+                    </td>
+                    <td><%= dash(ad.title) %></td>
+                    <td><%= posLabel(ad.position) %></td>
+                    <td>
+                      <% if (ad.link_url) { %>
+                        <a href="<%= ad.link_url %>" target="_blank" rel="noopener noreferrer">Open</a>
+                      <% } else { %>—<% } %>
+                    </td>
+                    <td>
+                      <% if (isActive) { %>
+                        <span class="pcx-badge on">Active</span>
+                      <% } else { %>
+                        <span class="pcx-badge off">Inactive</span>
+                      <% } %>
+                    </td>
+                    <td>
+                      <small><%= fmtDate(ad.start_date) %> → <%= fmtDate(ad.end_date) %></small>
+                    </td>
+                    <td><%= Number(ad.sort_order) || 0 %></td>
+                    <td>
+                      <div class="pcx-row-actions">
+                        <a href="/admin/advertisements/<%= ad.id %>/edit" class="pcx-btn pcx-btn-ghost pcx-btn-sm">Edit</a>
+                        <button type="button" class="pcx-btn pcx-btn-ghost pcx-btn-sm ads-status-btn"
+                                data-id="<%= ad.id %>"
+                                data-status="<%= isActive ? 'Active' : 'Inactive' %>">
+                          <%= isActive ? "Disable" : "Enable" %>
+                        </button>
+                        <button type="button" class="pcx-btn pcx-btn-danger pcx-btn-sm ads-delete-btn"
+                                data-id="<%= ad.id %>"
+                                data-name="<%= dash(ad.title) %>">Delete</button>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var search = document.getElementById("adSearch");
+  if (search) {
+    search.value = "";
+    search.addEventListener("keyup", function () {
+      var value = this.value.toLowerCase();
+      document.querySelectorAll("#adsBody tr").forEach(function (row) {
+        var show = !value || row.innerText.toLowerCase().indexOf(value) >= 0;
+        row.style.display = show ? "" : "none";
+      });
+    });
+  }
+
+  function setBusy(btn, busy, label) {
+    if (!btn) return;
+    btn.disabled = !!busy;
+    if (label) btn.innerHTML = label;
+  }
+
+  document.querySelectorAll(".ads-status-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (btn.disabled) return;
+      var id = btn.getAttribute("data-id");
+      var current = btn.getAttribute("data-status") || "Inactive";
+      var next = current === "Active" ? "Inactive" : "Active";
+      var original = btn.innerHTML;
+      setBusy(btn, true, '<i class="fa-solid fa-spinner fa-spin"></i> Updating...');
+      fetch("/admin/advertisements/" + encodeURIComponent(id) + "/status?ajax=1", {
+        method: "POST",
+        headers: {
+          "Accept": "application/json",
+          "Content-Type": "application/x-www-form-urlencoded",
+          "X-Requested-With": "XMLHttpRequest"
+        },
+        body: "status=" + encodeURIComponent(next)
+      })
+        .then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
+        .then(function (res) {
+          if (res.data && res.data.success) {
+            window.location.href = "/admin/advertisements?saved=status&t=" + Date.now();
+            return;
+          }
+          alert((res.data && res.data.message) || "Failed to update advertisement status.");
+        })
+        .catch(function () {
+          alert("Network error while updating status.");
+        })
+        .finally(function () {
+          setBusy(btn, false, original);
+        });
+    });
+  });
+
+  document.querySelectorAll(".ads-delete-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (btn.disabled) return;
+      var id = btn.getAttribute("data-id");
+      var name = btn.getAttribute("data-name") || "this advertisement";
+      if (!window.confirm("Are you sure you want to delete this advertisement?\n\n" + name)) return;
+      var original = btn.innerHTML;
+      setBusy(btn, true, '<i class="fa-solid fa-spinner fa-spin"></i> Deleting...');
+      fetch("/admin/advertisements/" + encodeURIComponent(id) + "/delete?ajax=1", {
+        method: "POST",
+        headers: {
+          "Accept": "application/json",
+          "X-Requested-With": "XMLHttpRequest"
+        }
+      })
+        .then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
+        .then(function (res) {
+          if (res.data && res.data.success) {
+            window.location.href = res.data.redirect || "/admin/advertisements?saved=deleted";
+            return;
+          }
+          alert((res.data && res.data.message) || "Failed to delete advertisement.");
+        })
+        .catch(function () {
+          alert("Failed to delete advertisement.");
+        })
+        .finally(function () {
+          setBusy(btn, false, original);
+        });
+    });
+  });
+
+  var sidebar = document.getElementById("sidebar");
+  var menuToggle = document.getElementById("menuToggle");
+  var closeSidebar = document.getElementById("closeSidebar");
+  if (menuToggle && sidebar) menuToggle.onclick = function () { sidebar.classList.add("active"); };
+  if (closeSidebar && sidebar) closeSidebar.onclick = function () { sidebar.classList.remove("active"); };
+})();
+</script>
+</body>
+</html>

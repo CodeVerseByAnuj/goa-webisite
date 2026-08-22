@@ -1,0 +1,59 @@
+/* Scoped public advertisement banners — STEP 9/10 */
+.public-advertisement {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 12px 16px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.public-advertisement__inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.public-advertisement__item {
+  margin: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: transparent;
+  min-width: 0;
+}
+
+.public-advertisement__link {
+  display: block;
+  line-height: 0;
+  max-width: 100%;
+}
+
+.public-advertisement__img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.public-advertisement[data-ad-position="home_banner"],
+.public-advertisement[data-ad-position="tour_listing"],
+.public-advertisement[data-ad-position="tour_detail"] {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+@media (max-width: 760px) {
+  .public-advertisement {
+    padding: 10px 12px;
+  }
+
+  .public-advertisement__img {
+    border-radius: 12px;
+  }
+}

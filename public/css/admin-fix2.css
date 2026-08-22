@@ -1,0 +1,228 @@
+/**
+ * Admin UI rescue — loaded LAST so SEO / Ads / CMS / Dashboard controls stay visible.
+ * Fixes hidden Save/Add/Edit buttons and collapsed form fields.
+ */
+.admin-container .content {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  overflow: visible !important;
+  color: #14273d !important;
+}
+
+/* Never hide interactive admin controls */
+.admin-container .content .ad-btn,
+.admin-container .content a.ad-btn,
+.admin-container .content button.ad-btn,
+.admin-container .content .edit-btn,
+.admin-container .content .delete-btn,
+.admin-container .content .add-btn,
+.admin-container .content .btn-save,
+.admin-container .content button[type="submit"],
+.admin-container .content .cp-header-actions,
+.admin-container .content .cp-actions,
+.admin-container .content .ad-actions,
+.admin-container .content .cms-header,
+.admin-container .content .cp-form-actions {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  position: relative !important;
+  z-index: 5 !important;
+}
+
+.admin-container .content .ad-btn,
+.admin-container .content a.ad-btn,
+.admin-container .content button.ad-btn,
+.admin-container .content .edit-btn,
+.admin-container .content .delete-btn,
+.admin-container .content button[type="submit"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 42px !important;
+  min-width: 44px !important;
+  padding: 10px 18px !important;
+  margin: 4px 0 !important;
+  background: linear-gradient(135deg, #e6c14f, #d4af37) !important;
+  color: #0b1f3a !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  box-shadow: 0 8px 20px rgba(212, 175, 55, 0.28) !important;
+}
+
+.admin-container .content .ad-btn--navy,
+.admin-container .content a.ad-btn--navy {
+  background: #0b1f3a !important;
+  color: #fff !important;
+}
+
+.admin-container .content .ad-btn--ghost,
+.admin-container .content a.ad-btn--ghost,
+.admin-container .content .ad-btn--sm {
+  background: #fff !important;
+  color: #0b1f3a !important;
+  border: 1px solid #dbe3ee !important;
+  box-shadow: none !important;
+}
+
+/* Forms + fields */
+.admin-container .content form,
+.admin-container .content #seoForm,
+.admin-container .content #adsForm,
+.admin-container .content #cpPageForm,
+.admin-container .content .cms-form,
+.admin-container .content .ad-seo-block,
+.admin-container .content .cms-card,
+.admin-container .content .cms-container,
+.admin-container .content .advertisement-manager,
+.admin-container .content .ad-field {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  pointer-events: auto !important;
+}
+
+.admin-container .content .ad-field > span {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #334155 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  margin: 0 0 6px !important;
+}
+
+.admin-container .content input[type="text"],
+.admin-container .content input[type="url"],
+.admin-container .content input[type="number"],
+.admin-container .content input[type="email"],
+.admin-container .content input[type="search"],
+.admin-container .content input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+.admin-container .content textarea,
+.admin-container .content select {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 100% !important;
+  min-height: 46px !important;
+  height: auto !important;
+  padding: 11px 12px !important;
+  margin: 0 0 8px !important;
+  border: 1px solid #dbe3ee !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  color: #14273d !important;
+  -webkit-text-fill-color: #14273d !important;
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+  pointer-events: auto !important;
+  position: relative !important;
+  z-index: 2 !important;
+}
+
+.admin-container .content textarea {
+  min-height: 96px !important;
+  resize: vertical !important;
+}
+
+.admin-container .content .ad-grid-2 {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 12px !important;
+}
+
+.admin-container .content .cms-header,
+.admin-container .content .cp-header {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  margin-bottom: 16px !important;
+}
+
+.admin-container .content .cp-header-actions,
+.admin-container .content .ad-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  align-items: center !important;
+}
+
+.admin-container .content .ad-actions--sticky {
+  position: sticky !important;
+  bottom: 12px !important;
+  background: #f4f7fb !important;
+  padding: 12px 0 !important;
+  z-index: 30 !important;
+}
+
+/* Tables */
+.admin-container .content table,
+.admin-container .content .cms-table {
+  display: table !important;
+  width: 100% !important;
+  visibility: visible !important;
+}
+.admin-container .content thead { display: table-header-group !important; }
+.admin-container .content tbody { display: table-row-group !important; }
+.admin-container .content tr { display: table-row !important; }
+.admin-container .content th,
+.admin-container .content td {
+  display: table-cell !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #14273d !important;
+  padding: 10px 8px !important;
+}
+
+/* Dashboard chart */
+.admin-container .content #dashTrend {
+  display: grid !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.admin-container .content .pcx-chart {
+  display: flex !important;
+  min-height: 220px !important;
+  height: 220px !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* CKEditor shell */
+.admin-container .content .ck-editor,
+.admin-container .content .ck-editor__editable {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  min-height: 220px !important;
+  background: #fff !important;
+  color: #14273d !important;
+}
+
+@media (max-width: 760px) {
+  .admin-container .content .ad-grid-2 {
+    grid-template-columns: 1fr !important;
+  }
+  .admin-container .content .cms-header,
+  .admin-container .content .cp-header {
+    flex-direction: column !important;
+  }
+  .admin-container .content .cp-header-actions,
+  .admin-container .content .ad-actions {
+    width: 100% !important;
+  }
+  .admin-container .content .ad-btn {
+    width: 100% !important;
+  }
+}

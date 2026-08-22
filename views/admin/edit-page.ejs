@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include("../includes/admin-head-plain.ejs", {
+    pageTitle: (typeof page !== "undefined" && page && page.id ? "Edit CMS Page" : "Add CMS Page") + " · Swayogi Admin"
+  }) %>
+</head>
+<body>
+<div class="admin-container">
+  <%- include("../includes/admin-sidebar.ejs", { adminPage: "cms" }) %>
+  <div class="main">
+    <%- include("../includes/admin-topbar.ejs", {
+      topbarTitle: (typeof page !== "undefined" && page && page.id) ? "Edit CMS Page" : "Add CMS Page"
+    }) %>
+
+    <div class="content pcx-root" style="max-width:920px;">
+      <%
+        var isEdit = typeof page !== "undefined" && page && page.id;
+        var pageMissing = typeof notFound !== "undefined" && notFound;
+        var err = typeof formError !== "undefined" && formError ? formError : null;
+        var fv = typeof formValues !== "undefined" && formValues ? formValues : null;
+        function val(key, fallback) {
+          if (fv && fv[key] != null && String(fv[key]) !== "") return fv[key];
+          if (isEdit && page && page[key] != null) return page[key];
+          return fallback == null ? "" : fallback;
+        }
+        function escAttr(v) {
+          return String(v == null ? "" : v)
+            .replace(/&/g, "&amp;")
+            .replace(/"/g, "&quot;")
+            .replace(/</g, "&lt;");
+        }
+        var statusVal = String(val("status", "Active"));
+        var isActive = statusVal.toLowerCase() === "active";
+      %>
+
+      <div class="pcx-head">
+        <div>
+          <h2><%= isEdit ? "Edit Page" : "Add Page" %></h2>
+          <p><%= isEdit ? "Update page content and publish status." : "Create a public page with its own slug." %></p>
+        </div>
+        <a href="/admin/custom-pages" class="pcx-btn pcx-btn-ghost pcx-btn-sm">← Back</a>
+      </div>
+
+      <% if (pageMissing && !isEdit) { %>
+        <div class="pcx-card" style="text-align:center;padding:28px 20px;">
+          <h2>Page not found.</h2>
+          <p class="sub">The page you tried to edit does not exist or was deleted.</p>
+          <a href="/admin/custom-pages" class="pcx-btn pcx-btn-main">Back to CMS Pages</a>
+        </div>
+      <% } else { %>
+
+        <% if (err) { %>
+          <div class="pcx-toast err">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <%= err %>
+          </div>
+        <% } %>
+
+        <div class="pcx-card">
+          <form
+            id="cpPageForm"
+            method="POST"
+            action="<%= isEdit ? ('/admin/custom-pages/' + page.id + '/update') : '/admin/custom-pages/add' %>"
+            novalidate
+          >
+            <label class="pcx-field">
+              <span>Page Name</span>
+              <input type="text" name="page_name" required maxlength="190" value="<%= escAttr(val('page_name', '')) %>" placeholder="About Us">
+            </label>
+
+            <label class="pcx-field">
+              <span>Slug</span>
+              <input type="text" name="page_slug" id="pageSlug" required maxlength="190" value="<%= escAttr(val('page_slug', '')) %>" placeholder="about-us" autocomplete="off">
+              <small>URL-safe slug, e.g. about-us · privacy-policy · terms-and-conditions</small>
+            </label>
+
+            <label class="pcx-field">
+              <span>Title</span>
+              <input type="text" name="title" required maxlength="255" value="<%= escAttr(val('title', '')) %>" placeholder="About Swayogi Travels">
+            </label>
+
+            <label class="pcx-field">
+              <span>Status</span>
+              <select name="status">
+                <option value="Active" <%= isActive ? "selected" : "" %>>Active</option>
+                <option value="Inactive" <%= !isActive ? "selected" : "" %>>Inactive</option>
+              </select>
+            </label>
+
+            <label class="pcx-field">
+              <span>Content</span>
+              <textarea name="content" id="pageContent" rows="16"><%= val("content", "") %></textarea>
+              <small>Rich text is saved from the editor into this page.</small>
+            </label>
+
+            <div class="pcx-actions">
+              <button type="submit" class="pcx-btn pcx-btn-main" id="cpSubmitBtn">
+                <%= isEdit ? "Update Page" : "Create Page" %>
+              </button>
+              <a href="/admin/custom-pages" class="pcx-btn pcx-btn-ghost">Cancel</a>
+            </div>
+          </form>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<% if (!(typeof notFound !== "undefined" && notFound)) { %>
+<script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js"></script>
+<script>
+(function () {
+  var form = document.getElementById("cpPageForm");
+  var textarea = document.getElementById("pageContent");
+  var submitBtn = document.getElementById("cpSubmitBtn");
+  var slugInput = document.getElementById("pageSlug");
+  var nameInput = form ? form.querySelector('input[name="page_name"]') : null;
+  var editorInstance = null;
+  var submitting = false;
+  var isEdit = <%= (typeof page !== "undefined" && page && page.id) ? "true" : "false" %>;
+  var slugTouched = isEdit;
+
+  function normalizeSlug(value) {
+    return String(value || "")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  }
+
+  function wireSidebar() {
+    var sidebar = document.getElementById("sidebar");
+    var menuToggle = document.getElementById("menuToggle");
+    var closeSidebar = document.getElementById("closeSidebar");
+    if (menuToggle && sidebar) menuToggle.onclick = function () { sidebar.classList.add("active"); };
+    if (closeSidebar && sidebar) closeSidebar.onclick = function () { sidebar.classList.remove("active"); };
+  }
+
+  wireSidebar();
+  if (!form || !textarea) return;
+
+  if (slugInput) {
+    slugInput.addEventListener("input", function () {
+      slugTouched = true;
+      var caret = slugInput.selectionStart;
+      var next = normalizeSlug(slugInput.value);
+      if (slugInput.value !== next) {
+        slugInput.value = next;
+        try { slugInput.setSelectionRange(caret, caret); } catch (e) {}
+      }
+    });
+  }
+
+  if (!isEdit && nameInput && slugInput) {
+    nameInput.addEventListener("input", function () {
+      if (slugTouched && slugInput.value) return;
+      slugInput.value = normalizeSlug(nameInput.value);
+    });
+  }
+
+  function syncEditorToTextarea() {
+    if (editorInstance && textarea) {
+      textarea.value = editorInstance.getData();
+    } else if (window.__cpEditor && textarea) {
+      textarea.value = window.__cpEditor.getData();
+    }
+  }
+
+  if (window.ClassicEditor) {
+    ClassicEditor
+      .create(textarea, {
+        toolbar: [
+          "heading", "|",
+          "bold", "italic", "link", "|",
+          "bulletedList", "numberedList", "blockQuote", "|",
+          "insertTable", "undo", "redo"
+        ]
+      })
+      .then(function (editor) {
+        editorInstance = editor;
+        window.__cpEditor = editor;
+      })
+      .catch(function (error) {
+        console.error("CKEditor init failed:", error);
+      });
+  }
+
+  form.addEventListener("submit", function (e) {
+    if (submitting) {
+      e.preventDefault();
+      return;
+    }
+
+    syncEditorToTextarea();
+
+    if (slugInput) slugInput.value = normalizeSlug(slugInput.value);
+
+    var pageName = (form.querySelector('input[name="page_name"]') || {}).value || "";
+    var title = (form.querySelector('input[name="title"]') || {}).value || "";
+    var slug = slugInput ? slugInput.value : "";
+
+    if (!String(pageName).trim()) {
+      e.preventDefault();
+      alert("Page name is required.");
+      return;
+    }
+    if (!String(title).trim()) {
+      e.preventDefault();
+      alert("Title is required.");
+      return;
+    }
+    if (!slug) {
+      e.preventDefault();
+      alert("Slug is required.");
+      return;
+    }
+
+    submitting = true;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = isEdit
+        ? '<i class="fa-solid fa-spinner fa-spin"></i> Updating...'
+        : '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+    }
+  });
+})();
+</script>
+<% } else { %>
+<script>
+(function () {
+  var sidebar = document.getElementById("sidebar");
+  var menuToggle = document.getElementById("menuToggle");
+  var closeSidebar = document.getElementById("closeSidebar");
+  if (menuToggle && sidebar) menuToggle.onclick = function () { sidebar.classList.add("active"); };
+  if (closeSidebar && sidebar) closeSidebar.onclick = function () { sidebar.classList.remove("active"); };
+})();
+</script>
+<% } %>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Blog</title>
+<!-- SWAYOGI ADMIN 2026 THEME -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link rel="stylesheet" href="/public/css/admin-2026.css?v=20260810step10">
+</head>
+<body>
+<div class="admin-container">
+  <%- include("../includes/admin-sidebar.ejs", { adminPage: "blog" }) %>
+  <div class="main">
+    <%- include("../includes/admin-topbar.ejs", { topbarTitle: "Blog Manager" }) %>
+    <div class="content settings-page">
+      <div class="settings-hero">
+        <div>
+          <p class="eyebrow">Admin Â· Content</p>
+          <h1>Blog Posts</h1>
+          <p>Create and publish travel stories for the public blog page.</p>
+        </div>
+        <a href="/admin/blog/add" class="sy-btn" style="background:#d4af37;color:#08162d;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:700;">+ Add Post</a>
+      </div>
+
+      <div class="settings-card" style="overflow:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:14px;">
+          <thead>
+            <tr style="text-align:left;border-bottom:1px solid #e6ebf2;">
+              <th style="padding:10px;">Title</th>
+              <th style="padding:10px;">Category</th>
+              <th style="padding:10px;">Status</th>
+              <th style="padding:10px;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (blogs && blogs.length) { %>
+              <% blogs.forEach(function (b) { %>
+                <tr style="border-bottom:1px solid #f0f2f6;">
+                  <td style="padding:12px 10px;">
+                    <strong><%= b.title %></strong><br>
+                    <small style="color:#667;">/blog/<%= b.slug %></small>
+                  </td>
+                  <td style="padding:12px 10px;"><%= b.category %></td>
+                  <td style="padding:12px 10px;"><%= b.status %></td>
+                  <td style="padding:12px 10px;">
+                    <a href="/admin/blog/edit/<%= b.id %>">Edit</a> Â·
+                    <a href="/blog/<%= b.slug %>" target="_blank">View</a> Â·
+                    <a href="/admin/blog/delete/<%= b.id %>" onclick="return confirm('Delete this post?')">Delete</a>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr><td colspan="4" style="padding:20px;color:#667;">No blog posts yet. Click Add Post.</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  const sidebar = document.getElementById("sidebar");
+  const menuToggle = document.getElementById("menuToggle");
+  const closeSidebar = document.getElementById("closeSidebar");
+  if (menuToggle) menuToggle.onclick = () => sidebar.classList.add("active");
+  if (closeSidebar) closeSidebar.onclick = () => sidebar.classList.remove("active");
+</script>
+</body>
+</html>

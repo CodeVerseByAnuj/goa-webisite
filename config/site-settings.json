@@ -1,0 +1,22 @@
+{
+  "tourUi": "new",
+  "whatsappNumber": "917065561119",
+  "phone": "917065561119",
+  "razorpayKeyId": "",
+  "razorpayKeySecret": "",
+  "googlePlacesApiKey": "",
+  "googlePlaceId": "",
+  "siteName": "Swayogi Travels",
+  "logo": "/images/logo.png",
+  "favicon": "/public/images/logo.png",
+  "email": "hello@swayogitravels.com",
+  "address": "Plot No. 119, Patel Garden, Kakrola, New Delhi – 110078",
+  "officeHours": "Mon – Sat: 10:00 AM – 7:00 PM\nSunday: Closed",
+  "instagramUrl": "https://www.instagram.com/swayogitravelz?igsh=YzFrODdsbTE5MWd2&utm_source=qr",
+  "facebookUrl": "",
+  "youtubeUrl": "",
+  "twitterUrl": "",
+  "linkedinUrl": "",
+  "footerText": "Crafting unforgettable journeys across India and the world — domestic, international and honeymoon escapes with trusted support.",
+  "copyrightText": "Swayogi Travels. All Rights Reserved."
+}

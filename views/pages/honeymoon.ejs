@@ -1,0 +1,312 @@
+﻿<% layout('/layouts/boilerplate.ejs') -%>
+
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/honeymoon-2026.css?v=20260816gallery">
+
+<%
+  var destList = [];
+  (popularDestinations || []).forEach(function (loc) {
+    if (destList.length >= 6) return;
+    var name = String(loc.name || "").trim();
+    if (!name) return;
+    destList.push({
+      name: name,
+      nights: 5,
+      days: 6,
+      price: Number(loc.sample_price) || 9999,
+      img: loc.sample_image
+        ? ("/uploads/" + loc.sample_image)
+        : "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=800&q=80",
+      slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
+    });
+  });
+  if (!destList.length) {
+    (tours || []).forEach(function (t) {
+      if (destList.length >= 6) return;
+      var name = String(t.location_name || "").trim();
+      if (!name) return;
+      if (destList.some(function (d) { return d.name.toLowerCase() === name.toLowerCase(); })) return;
+      destList.push({
+        name: name,
+        nights: Math.max((parseInt(t.days, 10) || 6) - 1, 1),
+        days: parseInt(t.days, 10) || 6,
+        price: Number(t.price) || 9999,
+        img: t.image1 ? ("/uploads/" + t.image1) : "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=800&q=80",
+        slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
+      });
+    });
+  }
+
+  var featTours = (tours || []).slice(0, 4);
+  var homeReviews = (typeof reviews !== "undefined" && reviews && reviews.length) ? reviews : [];
+
+  var includeBoxes = [
+    { icon: "fa-hotel", title: "Accommodation", items: ["Romantic room dÃ©cor", "Premium hotels & villas", "Couple-friendly stays"] },
+    { icon: "fa-utensils", title: "Meals", items: ["Daily breakfast", "Special dining options", "Candlelight dinner add-on"] },
+    { icon: "fa-car", title: "Transfers", items: ["Airport pickup & drop", "Private AC transfers", "Sightseeing transfers"] },
+    { icon: "fa-camera", title: "Experiences", items: ["Curated sightseeing", "Couple activities", "Sunset & leisure time"] },
+    { icon: "fa-heart", title: "Romantic Add-ons", items: ["Flower bed dÃ©cor", "Couple spa options", "Private celebrations"] },
+    { icon: "fa-shield-halved", title: "Travel Assurance", items: ["24Ã—7 trip assistance", "Trusted local partners", "Secure booking support"] }
+  ];
+
+  var whyItems = [
+    { icon: "fa-route", label: "Personalized Itineraries" },
+    { icon: "fa-user-tie", label: "Trusted Travel Experts" },
+    { icon: "fa-hotel", label: "Premium Stay Options" },
+    { icon: "fa-tags", label: "Transparent Pricing" },
+    { icon: "fa-headset", label: "24Ã—7 Customer Support" },
+    { icon: "fa-heart", label: "Thousands of Happy Couples" }
+  ];
+
+  var faqLeft = [
+    { q: "What’s included in the package?", a: "Most packages include stays, breakfast, private transfers and sightseeing. Romantic add-ons can be customized." },
+    { q: "Can we customize the itinerary?", a: "Yes. Our experts tailor destinations, hotels, pace and experiences to your preferences." },
+    { q: "Is airfare included?", a: "Airfare is optional. We can include flights based on your preferred dates and budget." },
+    { q: "Can we upgrade hotels?", a: "Absolutely — choose premium hotels, private villas or luxury resorts anytime." }
+  ];
+  var faqRight = [
+    { q: "Are honeymoon decorations included?", a: "Basic dÃ©cor can be included; flower beds, cakes and surprises are available as add-ons." },
+    { q: "Do you arrange surprise celebrations?", a: "Yes — candlelight dinners, anniversaries, birthdays and private setups can be arranged." },
+    { q: "What payment options are available?", a: "UPI, cards, net banking and secure online payment options are available." },
+    { q: "When should we book our honeymoon?", a: "We recommend booking 30–60 days in advance for best hotels and romantic experiences." }
+  ];
+
+  var galleryItems = (typeof galleryImages !== "undefined" && galleryImages && galleryImages.length)
+    ? galleryImages
+    : [];
+
+  // admin-editable content (Admin → Page Content → Honeymoon)
+  var pcHm = (typeof pageContent !== "undefined" && pageContent && pageContent.honeymoon) ? pageContent.honeymoon : {};
+  var heroHm = pcHm.hero || {};
+  var uspHm = pcHm.usp || [];
+  var ctaHm = pcHm.cta || {};
+%>
+
+<div class="hm-page">
+
+  <!-- HERO -->
+  <section class="hm-hero">
+    <div class="hm-hero__bg" aria-hidden="true"<% if (heroHm.backgroundImage) { %> style="background-image:linear-gradient(90deg,rgba(8,22,45,.9),rgba(8,22,45,.42)),url('<%= heroHm.backgroundImage %>');"<% } %>></div>
+    <div class="hm-wrap hm-hero__inner">
+      <% if (heroHm.eyebrow) { %>
+        <p class="hm-eyebrow"><%= heroHm.eyebrow %> <!-- <i class="fa-solid fa-heart"></i> --></p>
+      <% } %>
+      <h1><%= heroHm.title %> <% if (heroHm.titleAccent) { %><span><%= heroHm.titleAccent %></span><% } %></h1>
+      <p class="hm-sub">
+        <%= heroHm.subtitle || '' %>
+      </p>
+      <div class="hm-ctas">
+        <% if (heroHm.primaryLabel) { %>
+          <a href="<%= heroHm.primaryLink || '#hmPackages' %>" class="hm-btn hm-btn--blush"><i class="fa-solid fa-heart"></i> <%= heroHm.primaryLabel %></a>
+        <% } %>
+        <% if (heroHm.secondaryLabel) { %>
+          <a href="<%= heroHm.secondaryLink || '/contact' %>" class="hm-btn hm-btn--outline-light"><i class="fa-solid fa-headset"></i> <%= heroHm.secondaryLabel %></a>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST USP BAR (same as Home — white floating card) -->
+  <section class="hm-usp">
+    <div class="hm-wrap">
+      <div class="hm-usp-row">
+        <% uspHm.forEach(function (u) { %>
+          <div><i class="fa-solid <%= u.icon %>"></i><span><%= u.label %></span></div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- POPULAR DESTINATIONS -->
+  <section class="hm-section">
+    <div class="hm-wrap">
+      <div class="hm-head">
+        <h2>Popular Honeymoon Destinations</h2>
+        <a href="#hmPackages" class="hm-link">View All Destinations <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+      <div class="hm-dest-row">
+        <% destList.forEach(function (d) { %>
+          <a class="hm-dest" href="/destination/<%= d.slug %>">
+            <img src="<%= d.img %>" alt="<%= d.name %>" loading="lazy">
+            <div class="hm-dest__copy">
+              <h3><%= d.name %></h3>
+              <p><%= d.nights %>N/<%= d.days %>D</p>
+              <span>From ₹<%= Number(d.price).toLocaleString("en-IN") %></span>
+            </div>
+          </a>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHAT'S INCLUDED -->
+  <section class="hm-section hm-section--soft">
+    <div class="hm-wrap">
+      <div class="hm-title-center">
+        <h2>What’s Included in Your Honeymoon Package?</h2>
+      </div>
+      <div class="hm-include-grid">
+        <% includeBoxes.forEach(function (box) { %>
+          <article class="hm-include">
+            <span class="hm-ico"><i class="fa-solid <%= box.icon %>"></i></span>
+            <h3><%= box.title %></h3>
+            <ul>
+              <% box.items.forEach(function (item) { %>
+                <li><i class="fa-solid fa-check"></i><span><%= item %></span></li>
+              <% }) %>
+            </ul>
+          </article>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED PACKAGES -->
+  <section class="hm-section" id="hmPackages">
+    <div class="hm-wrap">
+      <div class="hm-head">
+        <h2>Featured Honeymoon Packages</h2>
+        <a href="/tour?type=Honeymoon" class="hm-link">View All Packages <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+      <div class="hm-pkg-grid">
+        <%- include("../partials/honeymoonCards", { tours: featTours }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY COUPLES TRUST -->
+  <section class="hm-section hm-section--soft">
+    <div class="hm-wrap">
+      <div class="hm-title-center">
+        <h2>Why Couples Trust Swayogi Travels</h2>
+      </div>
+      <div class="hm-why-row">
+        <% whyItems.forEach(function (w) { %>
+          <div class="hm-why">
+            <span class="hm-ico hm-ico--circle"><i class="fa-solid <%= w.icon %>"></i></span>
+            <h3><%= w.label %></h3>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <% if (galleryItems.length) { %>
+  <!-- GALLERY -->
+  <section class="hm-section">
+    <div class="hm-wrap">
+      <div class="hm-head">
+        <h2>Moments That Stay Forever</h2>
+        <a href="/gallery?category=Honeymoon" class="hm-link">View All <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+      <div class="hm-gallery">
+        <% galleryItems.forEach(function (g, i) {
+          var alt = String(g.title || "Honeymoon moment").trim();
+        %>
+          <figure class="hm-gallery__item<%= i === 2 ? ' hm-gallery__item--wide' : '' %>">
+            <img src="/uploads/<%= g.image %>" alt="<%= alt %>" loading="lazy">
+          </figure>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- REVIEWS -->
+  <section class="hm-section hm-section--soft">
+    <div class="hm-wrap">
+      <div class="hm-title-center">
+        <h2>What Our Couples Say</h2>
+      </div>
+      <div class="hm-reviews">
+        <% if (homeReviews.length) { %>
+          <% homeReviews.slice(0, 3).forEach(function (r) {
+            var stars = Math.max(1, Math.min(5, Number(r.rating) || 5));
+            var img = r.image || ("https://ui-avatars.com/api/?name=" + encodeURIComponent(r.customer_name || "Couple") + "&background=0B1F3A&color=E94E77");
+          %>
+            <article class="hm-review">
+              <img class="hm-review__avatar" src="<%= img %>" alt="<%= r.customer_name %>">
+              <div class="hm-stars"><% for (var s = 0; s < stars; s++) { %>★<% } %></div>
+              <p>“<%= r.review %>”</p>
+              <h4><%= r.customer_name %></h4>
+              <span><%= r.destination || "Honeymoon" %></span>
+            </article>
+          <% }) %>
+        <% } else { %>
+          <%
+            var fbReviews = [
+              { name: "Rohit & Sneha", place: "Goa", text: "Our honeymoon was perfectly planned — romantic stays, private transfers and thoughtful surprises." },
+              { name: "Aarav & Meera", place: "Bali", text: "Every detail felt special. Candlelight dinner and villa upgrade made it unforgettable." },
+              { name: "Karan & Ananya", place: "Kashmir", text: "Transparent pricing and 24Ã—7 support. Highly recommend Swayogi for couples." }
+            ];
+          %>
+          <% fbReviews.forEach(function (r) { %>
+            <article class="hm-review">
+              <img class="hm-review__avatar" src="https://ui-avatars.com/api/?name=<%= encodeURIComponent(r.name) %>&background=0B1F3A&color=E94E77" alt="<%= r.name %>">
+              <div class="hm-stars">★★★★★</div>
+              <p>“<%= r.text %>”</p>
+              <h4><%= r.name %></h4>
+              <span><%= r.place %></span>
+            </article>
+          <% }) %>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="hm-section">
+    <div class="hm-wrap">
+      <div class="hm-title-center">
+        <h2>Frequently Asked Questions</h2>
+      </div>
+      <div class="hm-faq">
+        <div class="hm-faq__col">
+          <% faqLeft.forEach(function (f, i) { %>
+            <details<%= i === 0 ? " open" : "" %>>
+              <summary><%= f.q %></summary>
+              <p><%= f.a %></p>
+            </details>
+          <% }) %>
+        </div>
+        <div class="hm-faq__col">
+          <% faqRight.forEach(function (f) { %>
+            <details>
+              <summary><%= f.q %></summary>
+              <p><%= f.a %></p>
+            </details>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="hm-cta"<% if (ctaHm.backgroundImage) { %> style="background-image:linear-gradient(120deg,rgba(8,22,45,.68),rgba(11,31,58,.48)),url('<%= ctaHm.backgroundImage %>');"<% } %>>
+    <div class="hm-wrap hm-cta__inner">
+      <h2><%= ctaHm.title || "Let’s Plan the Most Romantic Trip of Your Life" %></h2>
+      <p><%= ctaHm.subtitle || "Get a free quote from Swayogi Travels honeymoon experts." %></p>
+      <div class="hm-ctas hm-ctas--center">
+        <a href="/contact" class="hm-btn hm-btn--blush"><i class="fa-solid fa-file-pen"></i> Get Free Quote</a>
+        <% if (typeof site !== "undefined" && site && site.whatsappUrl) { %>
+          <a href="<%= site.whatsappUrl %>?text=<%= encodeURIComponent('Hello ' + (site.siteName || 'Swayogi Travels') + ', I want a honeymoon package quote.') %>" class="hm-btn hm-btn--wa" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i> WhatsApp Us</a>
+        <% } %>
+        <% if (typeof site !== "undefined" && site && site.phoneTel) { %>
+          <a href="tel:<%= site.phoneTel %>" class="hm-btn hm-btn--call"><i class="fa-solid fa-phone"></i> Call Now</a>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER UTILITY -->
+  <section class="hm-util">
+    <div class="hm-wrap">
+      <div class="hm-util__row">
+        <% uspHm.slice(0, 4).forEach(function (u) { %>
+          <div><span class="hm-util__icon"><i class="fa-solid <%= u.icon %>"></i></span><span><%= u.label %></span></div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+</div>

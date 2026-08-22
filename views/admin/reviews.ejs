@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+<!-- SWAYOGI ADMIN 2026 THEME -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link rel="stylesheet" href="/public/css/admin-2026.css?v=20260810step10">
+</head>
+<body>
+    <!-- MAIN CONTAINER -->
+<div class="admin-container">
+
+  <!-- SIDEBAR -->
+        <%- include("../includes/admin-sidebar.ejs", { adminPage: "reviews" }) %>
+
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <!-- NAVBAR -->
+    <%- include("../includes/admin-topbar.ejs", { topbarTitle: "Reviews & Testimonials" }) %>
+
+
+<div class="cms-container">
+
+    <!-- Header -->
+    <div class="cms-header">
+
+        <div>
+            <h2>Manage Reviews</h2>
+            <p>Manage all customer reviews</p>
+        </div>
+
+        <div class="cms-search">
+
+            <a href="/admin/reviews/add" class="add-btn">
+                + Add Review
+            </a>
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search review..."
+            >
+
+        </div>
+
+    </div>
+
+    <!-- Table Card -->
+    <div class="cms-card">
+
+        <table class="cms-table">
+
+            <thead>
+
+                <tr>
+                    <th>#</th>
+                    <th>Customer Name</th>
+                    <th>Destination</th>
+                    <th>Rating</th>
+                    <th>Action</th>
+                </tr>
+
+            </thead>
+
+            <tbody id="reviewTable">
+
+                <% reviews.forEach((review,index)=>{ %>
+
+                <tr>
+
+                    <td><%= index+1 %></td>
+
+                    <td><%= review.customer_name %></td>
+
+                    <td><%= review.destination %></td>
+
+                    <td>
+                        <span class="rating-badge">
+                            ⭐ <%= review.rating %>/5
+                        </span>
+                    </td>
+
+                    <td>
+
+                        <a
+                            href="/admin/reviews/edit/<%= review.id %>"
+                            class="edit-btn">
+                            Edit
+                        </a>
+
+                        <button
+                            class="delete-btn"
+                            onclick="deleteReview('<%= review.id %>')">
+
+                            Delete
+
+                        </button>
+
+                    </td>
+
+                </tr>
+
+                <% }) %>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const search=document.getElementById("searchInput");
+
+search.addEventListener("keyup",function(){
+
+    let value=this.value.toLowerCase();
+
+    let rows=document.querySelectorAll("#reviewTable tr");
+
+    rows.forEach(row=>{
+
+        row.style.display=row.innerText.toLowerCase().includes(value)
+        ? ""
+        : "none";
+
+    });
+
+});
+
+
+function deleteReview(id){
+
+    if(confirm("Delete this review?")){
+
+        window.location.href="/admin/reviews/delete/"+id;
+
+    }
+
+}
+
+</script>
+
+
+</body>
+</html>

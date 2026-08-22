@@ -1,0 +1,75 @@
+<% layout('/layouts/boilerplate.ejs') -%>
+<link rel="stylesheet" href="/css/home-2026.css?v=20260811fix2">
+<style>
+  .sy-about { background:#f7f9fc; padding: 28px 0 64px; }
+  .sy-about__wrap { width:min(920px,92%); margin:0 auto; }
+  .sy-about__hero {
+    background: linear-gradient(135deg,#0b1f3a,#16365c);
+    color:#fff; border-radius:18px; padding:36px 28px; margin-bottom:22px;
+  }
+  .sy-about__hero h1 {
+    margin:0 0 10px; font-family:"Playfair Display",Georgia,serif; font-size:clamp(1.8rem,4vw,2.4rem);
+  }
+  .sy-about__hero p { margin:0; opacity:.9; line-height:1.6; }
+  .sy-about__card {
+    background:#fff; border:1px solid #e6ebf2; border-radius:16px; padding:22px 20px;
+    box-shadow:0 10px 28px rgba(11,31,58,.05); margin-bottom:16px;
+  }
+  .sy-about__card h2 { margin:0 0 10px; color:#0b1f3a; font-size:1.25rem; }
+  .sy-about__card p, .sy-about__card li { color:#334155; line-height:1.65; }
+  .sy-about__cta { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; }
+  .sy-about__cta a {
+    display:inline-flex; align-items:center; gap:8px; text-decoration:none; font-weight:700;
+    border-radius:999px; padding:12px 18px;
+  }
+  .sy-about__cta .gold { background:#d4af37; color:#0b1f3a; }
+  .sy-about__cta .navy { background:#0b1f3a; color:#fff; }
+</style>
+
+<%
+  var s = (typeof site !== "undefined" && site) ? site : {};
+  var brand = s.siteName || "Swayogi Travels";
+  var aboutText = s.footerText || "Crafting unforgettable journeys across India and the world — domestic, international and honeymoon escapes with trusted support.";
+%>
+
+<section class="sy-about">
+  <div class="sy-about__wrap">
+    <header class="sy-about__hero">
+      <h1>About <%= brand %></h1>
+      <p><%= aboutText %></p>
+    </header>
+
+    <article class="sy-about__card">
+      <h2>Who we are</h2>
+      <p>
+        <%= brand %> helps travellers plan domestic, international and honeymoon trips with clear pricing,
+        curated itineraries and dedicated trip assistance from enquiry to return.
+      </p>
+    </article>
+
+    <article class="sy-about__card">
+      <h2>Why travellers choose us</h2>
+      <ul>
+        <li>Personalised itineraries for families, couples and groups</li>
+        <li>Trusted hotel &amp; transfer partners</li>
+        <li>Transparent package details before you book</li>
+        <li>WhatsApp &amp; phone support during your trip</li>
+      </ul>
+    </article>
+
+    <% if (s.address || s.email || s.phoneDisplay) { %>
+    <article class="sy-about__card">
+      <h2>Visit / Contact</h2>
+      <% if (s.address) { %><p><strong>Office:</strong> <%= s.address %></p><% } %>
+      <% if (s.email) { %><p><strong>Email:</strong> <%= s.email %></p><% } %>
+      <% if (s.phoneDisplay) { %><p><strong>Phone:</strong> <%= s.phoneDisplay %></p><% } %>
+      <% if (s.officeHours) { %><p style="white-space:pre-line;"><strong>Hours:</strong> <%= s.officeHours %></p><% } %>
+    </article>
+    <% } %>
+
+    <div class="sy-about__cta">
+      <a class="gold" href="/contact">Talk to Expert</a>
+      <a class="navy" href="/tour">Browse Packages</a>
+    </div>
+  </div>
+</section>

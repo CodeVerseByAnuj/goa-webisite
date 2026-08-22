@@ -1,0 +1,144 @@
+.gy-page {
+  --navy: #0b1f3a;
+  --gold: #d4af37;
+  --muted: #667c94;
+  background: #f7f9fc;
+  color: var(--navy);
+}
+
+.gy-wrap {
+  width: min(1180px, 92%);
+  margin: 0 auto;
+}
+
+.gy-hero {
+  padding: 110px 0 42px;
+  background:
+    linear-gradient(180deg, rgba(8,22,45,.55), rgba(8,22,45,.88)),
+    url("https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=2000&q=80") center/cover;
+  color: #fff;
+  text-align: center;
+}
+
+.gy-eyebrow {
+  margin: 0 0 8px;
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.gy-hero h1 {
+  margin: 0 0 10px;
+  font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+  font-weight: 700;
+}
+
+.gy-hero p {
+  margin: 0 auto;
+  max-width: 52ch;
+  color: rgba(255,255,255,.9);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.gy-section {
+  padding: 28px 0 56px;
+}
+
+.gy-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin: 0 0 22px;
+}
+
+.gy-filter {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid #d7deea;
+  background: #fff;
+  color: var(--navy) !important;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.gy-filter.is-active,
+.gy-filter:hover {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff !important;
+}
+
+.gy-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.gy-card {
+  margin: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(11,31,58,.08);
+}
+
+.gy-card img {
+  display: block;
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+}
+
+.gy-card figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px 12px;
+}
+
+.gy-card figcaption strong {
+  font-size: 13px;
+  color: var(--navy);
+}
+
+.gy-card figcaption span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.gy-empty {
+  text-align: center;
+  background: #fff;
+  border: 1px solid #e4eaf1;
+  border-radius: 14px;
+  padding: 42px 18px;
+}
+
+.gy-empty h2 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+
+.gy-empty p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media (max-width: 900px) {
+  .gy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gy-card img { height: 180px; }
+}
+
+@media (max-width: 560px) {
+  .gy-hero { padding: 96px 0 32px; }
+  .gy-grid { grid-template-columns: 1fr; }
+}

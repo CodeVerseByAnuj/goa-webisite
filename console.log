@@ -1,0 +1,189 @@
+{"timestamp":"2026-08-16T15:47:49.808Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }"}
+{"timestamp":"2026-08-16T15:47:49.809Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }"}
+{"timestamp":"2026-08-16T15:47:49.809Z","level":"LOG","message":"◇ injected env (0) from ../../config/.env // tip: ⌘ enable debugging { debug: true }"}
+{"timestamp":"2026-08-16T15:47:49.878Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }"}
+{"timestamp":"2026-08-16T15:47:49.958Z","level":"WARN","message":"WARNING: SESSION_SECRET unset — using built-in fallback. Set SESSION_SECRET in Hostinger Node.js env for stronger admin sessions."}
+{"timestamp":"2026-08-16T15:47:49.973Z","level":"LOG","message":"MySQL Connected"}
+{"timestamp":"2026-08-16T15:47:49.993Z","level":"LOG","message":"schema ok: locations ADD COLUMN display_price DECIMAL(12,2) NULL"}
+{"timestamp":"2026-08-16T15:47:49.997Z","level":"LOG","message":"schema ok: tours ADD COLUMN show_home TINYINT(1) NOT NULL DEFAULT 0"}
+{"timestamp":"2026-08-16T15:47:50.000Z","level":"LOG","message":"schema ok: tours ADD COLUMN show_domestic TINYINT(1) NOT NULL DEFAULT 0"}
+{"timestamp":"2026-08-16T15:47:50.002Z","level":"LOG","message":"schema ok: tours ADD COLUMN show_international TINYINT(1) NOT NULL DEFAULT 0"}
+{"timestamp":"2026-08-16T15:47:50.005Z","level":"LOG","message":"schema ok: tours ADD COLUMN show_honeymoon TINYINT(1) NOT NULL DEFAULT 0"}
+{"timestamp":"2026-08-16T15:47:50.008Z","level":"LOG","message":"schema ok: tours ADD COLUMN feature_order_home INT NOT NULL DEFAULT 100"}
+{"timestamp":"2026-08-16T15:47:50.010Z","level":"LOG","message":"schema ok: tours ADD COLUMN feature_order_domestic INT NOT NULL DEFAULT 100"}
+{"timestamp":"2026-08-16T15:47:50.012Z","level":"LOG","message":"schema ok: tours ADD COLUMN feature_order_international INT NOT NULL DEFAULT 100"}
+{"timestamp":"2026-08-16T15:47:50.014Z","level":"LOG","message":"schema ok: tours ADD COLUMN feature_order_honeymoon INT NOT NULL DEFAULT 100"}
+{"timestamp":"2026-08-16T15:47:50.017Z","level":"LOG","message":"Phase3 schema ready"}
+{"timestamp":"2026-08-16T15:47:50.021Z","level":"LOG","message":"page-content: loaded from database (7 pages)"}
+{"timestamp":"2026-08-16T15:47:50.022Z","level":"LOG","message":"page-content store ready: database swayogi_page_content"}
+{"timestamp":"2026-08-16T15:47:50.024Z","level":"LOG","message":"server is listeniing in port no 8080"}
+{"timestamp":"2026-08-16T15:47:50.024Z","level":"LOG","message":"SWAYOGI BOOT OK — build 20260810seo2 — 2026-08-16T15:47:50.024Z"}
+{"timestamp":"2026-08-16T15:47:55.872Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }"}
+{"timestamp":"2026-08-16T15:47:55.873Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }"}
+{"timestamp":"2026-08-16T15:47:55.873Z","level":"LOG","message":"◇ injected env (0) from ../../config/.env // tip: ⌘ override existing { override: true }"}
+{"timestamp":"2026-08-16T15:47:55.944Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }"}
+{"timestamp":"2026-08-16T15:47:56.023Z","level":"WARN","message":"WARNING: SESSION_SECRET unset — using built-in fallback. Set SESSION_SECRET in Hostinger Node.js env for stronger admin sessions."}
+{"timestamp":"2026-08-16T15:47:56.036Z","level":"LOG","message":"MySQL Connected"}
+{"timestamp":"2026-08-16T15:47:56.052Z","level":"LOG","message":"Phase3 schema ready"}
+{"timestamp":"2026-08-16T15:47:56.056Z","level":"LOG","message":"page-content: loaded from database (7 pages)"}
+{"timestamp":"2026-08-16T15:47:56.056Z","level":"LOG","message":"page-content store ready: database swayogi_page_content"}
+{"timestamp":"2026-08-16T15:47:56.058Z","level":"LOG","message":"server is listeniing in port no 8080"}
+{"timestamp":"2026-08-16T15:47:56.058Z","level":"LOG","message":"SWAYOGI BOOT OK — build 20260810seo2 — 2026-08-16T15:47:56.058Z"}
+{"timestamp":"2026-08-16T16:04:55.710Z","level":"LOG","message":"page-content POST domestic keys= 19 title= Explore the Beauty of India, files= false"}
+{"timestamp":"2026-08-16T16:04:55.717Z","level":"LOG","message":"page-content SAVED: domestic title= Explore the Beauty of India, seo preserved/updated; at 2026-08-16T16:04:55.717Z"}
+{"timestamp":"2026-08-16T16:05:24.588Z","level":"LOG","message":"page-content POST home keys= 19 title= Your Journey, files= false"}
+{"timestamp":"2026-08-16T16:05:24.594Z","level":"LOG","message":"page-content SAVED: home title= Your Journey, seo preserved/updated; at 2026-08-16T16:05:24.592Z"}
+{"timestamp":"2026-08-16T16:15:59.520Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]"}
+{"timestamp":"2026-08-16T16:15:59.521Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]"}
+{"timestamp":"2026-08-16T16:15:59.521Z","level":"LOG","message":"◇ injected env (0) from ../../config/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }"}
+{"timestamp":"2026-08-16T16:15:59.611Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }"}
+{"timestamp":"2026-08-16T16:15:59.694Z","level":"WARN","message":"WARNING: SESSION_SECRET unset — using built-in fallback. Set SESSION_SECRET in Hostinger Node.js env for stronger admin sessions."}
+{"timestamp":"2026-08-16T16:15:59.708Z","level":"LOG","message":"MySQL Connected"}
+{"timestamp":"2026-08-16T16:15:59.724Z","level":"LOG","message":"Phase3 schema ready"}
+{"timestamp":"2026-08-16T16:15:59.728Z","level":"LOG","message":"page-content: loaded from database (7 pages)"}
+{"timestamp":"2026-08-16T16:15:59.728Z","level":"LOG","message":"page-content store ready: database swayogi_page_content"}
+{"timestamp":"2026-08-16T16:15:59.730Z","level":"LOG","message":"server is listeniing in port no 8080"}
+{"timestamp":"2026-08-16T16:15:59.730Z","level":"LOG","message":"SWAYOGI BOOT OK — build 20260810seo2 — 2026-08-16T16:15:59.730Z"}
+{"timestamp":"2026-08-16T18:06:05.352Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]"}
+{"timestamp":"2026-08-16T18:06:05.353Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }"}
+{"timestamp":"2026-08-16T18:06:05.353Z","level":"LOG","message":"◇ injected env (0) from ../../config/.env // tip: ⌘ enable debugging { debug: true }"}
+{"timestamp":"2026-08-16T18:06:05.469Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }"}
+{"timestamp":"2026-08-16T18:06:05.694Z","level":"WARN","message":"WARNING: SESSION_SECRET unset — using built-in fallback. Set SESSION_SECRET in Hostinger Node.js env for stronger admin sessions."}
+{"timestamp":"2026-08-16T18:06:05.749Z","level":"LOG","message":"MySQL Connected"}
+{"timestamp":"2026-08-16T18:06:05.773Z","level":"LOG","message":"Phase3 schema ready"}
+{"timestamp":"2026-08-16T18:06:05.778Z","level":"LOG","message":"page-content: loaded from database (7 pages)"}
+{"timestamp":"2026-08-16T18:06:05.778Z","level":"LOG","message":"page-content store ready: database swayogi_page_content"}
+{"timestamp":"2026-08-16T18:06:05.781Z","level":"LOG","message":"server is listeniing in port no 8080"}
+{"timestamp":"2026-08-16T18:06:05.781Z","level":"LOG","message":"SWAYOGI BOOT OK — build 20260810seo2 — 2026-08-16T18:06:05.781Z"}
+{"timestamp":"2026-08-16T18:07:24.981Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]"}
+{"timestamp":"2026-08-16T18:07:24.982Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ⌘ override existing { override: true }"}
+{"timestamp":"2026-08-16T18:07:24.983Z","level":"LOG","message":"◇ injected env (0) from ../../config/.env // tip: ◈ secrets for agents [www.dotenvx.com]"}
+{"timestamp":"2026-08-16T18:07:25.053Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ⌘ override existing { override: true }"}
+{"timestamp":"2026-08-16T18:07:25.134Z","level":"WARN","message":"WARNING: SESSION_SECRET unset — using built-in fallback. Set SESSION_SECRET in Hostinger Node.js env for stronger admin sessions."}
+{"timestamp":"2026-08-16T18:07:25.148Z","level":"LOG","message":"MySQL Connected"}
+{"timestamp":"2026-08-16T18:07:25.165Z","level":"LOG","message":"Phase3 schema ready"}
+{"timestamp":"2026-08-16T18:07:25.169Z","level":"LOG","message":"page-content: loaded from database (7 pages)"}
+{"timestamp":"2026-08-16T18:07:25.169Z","level":"LOG","message":"page-content store ready: database swayogi_page_content"}
+{"timestamp":"2026-08-16T18:07:25.172Z","level":"LOG","message":"server is listeniing in port no 8080"}
+{"timestamp":"2026-08-16T18:07:25.172Z","level":"LOG","message":"SWAYOGI BOOT OK — build 20260810seo2 — 2026-08-16T18:07:25.172Z"}
+{"timestamp":"2026-08-16T20:50:18.287Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]"}
+{"timestamp":"2026-08-16T20:50:18.288Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }"}
+{"timestamp":"2026-08-16T20:50:18.289Z","level":"LOG","message":"◇ injected env (0) from ../../config/.env // tip: ◈ secrets for agents [www.dotenvx.com]"}
+{"timestamp":"2026-08-16T20:50:18.411Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }"}
+{"timestamp":"2026-08-16T20:50:18.547Z","level":"WARN","message":"WARNING: SESSION_SECRET unset — using built-in fallback. Set SESSION_SECRET in Hostinger Node.js env for stronger admin sessions."}
+{"timestamp":"2026-08-16T20:50:18.570Z","level":"LOG","message":"MySQL Connected"}
+{"timestamp":"2026-08-16T20:50:18.591Z","level":"LOG","message":"Phase3 schema ready"}
+{"timestamp":"2026-08-16T20:50:18.596Z","level":"LOG","message":"page-content: loaded from database (7 pages)"}
+{"timestamp":"2026-08-16T20:50:18.596Z","level":"LOG","message":"page-content store ready: database swayogi_page_content"}
+{"timestamp":"2026-08-16T20:50:18.599Z","level":"LOG","message":"server is listeniing in port no 8080"}
+{"timestamp":"2026-08-16T20:50:18.599Z","level":"LOG","message":"SWAYOGI BOOT OK — build 20260810seo2 — 2026-08-16T20:50:18.599Z"}
+{"timestamp":"2026-08-16T20:57:50.941Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }"}
+{"timestamp":"2026-08-16T20:57:50.942Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]"}
+{"timestamp":"2026-08-16T20:57:50.942Z","level":"LOG","message":"◇ injected env (0) from ../../config/.env // tip: ⌁ auth for agents [www.vestauth.com]"}
+{"timestamp":"2026-08-16T20:57:51.014Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]"}
+{"timestamp":"2026-08-16T20:57:51.095Z","level":"WARN","message":"WARNING: SESSION_SECRET unset — using built-in fallback. Set SESSION_SECRET in Hostinger Node.js env for stronger admin sessions."}
+{"timestamp":"2026-08-16T20:57:51.108Z","level":"LOG","message":"MySQL Connected"}
+{"timestamp":"2026-08-16T20:57:51.124Z","level":"LOG","message":"Phase3 schema ready"}
+{"timestamp":"2026-08-16T20:57:51.128Z","level":"LOG","message":"page-content: loaded from database (7 pages)"}
+{"timestamp":"2026-08-16T20:57:51.128Z","level":"LOG","message":"page-content store ready: database swayogi_page_content"}
+{"timestamp":"2026-08-16T20:57:51.130Z","level":"LOG","message":"server is listeniing in port no 8080"}
+{"timestamp":"2026-08-16T20:57:51.130Z","level":"LOG","message":"SWAYOGI BOOT OK — build 20260810seo2 — 2026-08-16T20:57:51.130Z"}
+{"timestamp":"2026-08-17T13:57:11.349Z","level":"LOG","message":"page-content POST domestic keys= 17 title= Explore the Beauty of India, files= true"}
+{"timestamp":"2026-08-17T13:57:11.355Z","level":"LOG","message":"page-content SAVED: domestic title= Explore the Beauty of India, seo preserved/updated; at 2026-08-17T13:57:11.354Z"}
+{"timestamp":"2026-08-17T14:15:31.853Z","level":"LOG","message":"page-content POST domestic keys= 17 title= Explore the Beauty of India, files= true"}
+{"timestamp":"2026-08-17T14:15:31.857Z","level":"LOG","message":"page-content SAVED: domestic title= Explore the Beauty of India, seo preserved/updated; at 2026-08-17T14:15:31.857Z"}
+{"timestamp":"2026-08-17T14:22:39.332Z","level":"LOG","message":"page-content POST domestic keys= 19 title= Domestic Tour Packages for Unforgettable Indian Holidays files= false"}
+{"timestamp":"2026-08-17T14:22:39.337Z","level":"LOG","message":"page-content SAVED: domestic title= Domestic Tour Packages for Unforgettable Indian Holidays seo preserved/updated; at 2026-08-17T14:22:39.337Z"}
+{"timestamp":"2026-08-17T14:23:18.239Z","level":"LOG","message":"page-content POST domestic keys= 19 title= Domestic Tour Packages for Unforgettable Indian Holidays files= false"}
+{"timestamp":"2026-08-17T14:23:18.242Z","level":"LOG","message":"page-content SAVED: domestic title= Domestic Tour Packages for Unforgettable Indian Holidays seo preserved/updated; at 2026-08-17T14:23:18.241Z"}
+{"timestamp":"2026-08-17T14:23:51.616Z","level":"LOG","message":"page-content POST domestic keys= 19 title= Domestic Tour Packages files= false"}
+{"timestamp":"2026-08-17T14:23:51.620Z","level":"LOG","message":"page-content SAVED: domestic title= Domestic Tour Packages seo preserved/updated; at 2026-08-17T14:23:51.620Z"}
+{"timestamp":"2026-08-17T14:28:27.889Z","level":"LOG","message":"page-content POST international keys= 17 title= Discover Extraordinary files= true"}
+{"timestamp":"2026-08-17T14:28:27.893Z","level":"LOG","message":"page-content SAVED: international title= Discover Extraordinary seo preserved/updated; at 2026-08-17T14:28:27.892Z"}
+{"timestamp":"2026-08-17T14:30:34.559Z","level":"LOG","message":"page-content POST international keys= 19 title= International Tour Packages for Unforgettable Holidays files= false"}
+{"timestamp":"2026-08-17T14:30:34.564Z","level":"LOG","message":"page-content SAVED: international title= International Tour Packages for Unforgettable Holidays seo preserved/updated; at 2026-08-17T14:30:34.563Z"}
+{"timestamp":"2026-08-17T14:33:12.870Z","level":"LOG","message":"page-content POST honeymoon keys= 17 title= Your Dream Honeymoon files= true"}
+{"timestamp":"2026-08-17T14:33:12.875Z","level":"LOG","message":"page-content SAVED: honeymoon title= Your Dream Honeymoon seo preserved/updated; at 2026-08-17T14:33:12.875Z"}
+{"timestamp":"2026-08-17T14:35:04.777Z","level":"LOG","message":"page-content POST honeymoon keys= 19 title= Your Dream Honeymoon files= false"}
+{"timestamp":"2026-08-17T14:35:04.782Z","level":"LOG","message":"page-content SAVED: honeymoon title= Your Dream Honeymoon seo preserved/updated; at 2026-08-17T14:35:04.781Z"}
+{"timestamp":"2026-08-17T14:35:24.616Z","level":"LOG","message":"page-content POST honeymoon keys= 19 title= Your Dream Honeymoon files= false"}
+{"timestamp":"2026-08-17T14:35:24.620Z","level":"LOG","message":"page-content SAVED: honeymoon title= Your Dream Honeymoon seo preserved/updated; at 2026-08-17T14:35:24.619Z"}
+{"timestamp":"2026-08-17T15:03:15.887Z","level":"LOG","message":"page-content POST home keys= 17 title= Your Journey, files= true"}
+{"timestamp":"2026-08-17T15:03:15.891Z","level":"LOG","message":"page-content SAVED: home title= Your Journey, seo preserved/updated; at 2026-08-17T15:03:15.890Z"}
+{"timestamp":"2026-08-17T15:04:09.160Z","level":"LOG","message":"page-content POST home keys= 19 title= Your Journey, files= false"}
+{"timestamp":"2026-08-17T15:04:09.167Z","level":"LOG","message":"page-content SAVED: home title= Your Journey, seo preserved/updated; at 2026-08-17T15:04:09.166Z"}
+{"timestamp":"2026-08-17T15:04:46.786Z","level":"LOG","message":"page-content POST home keys= 19 title= Your Journey, files= false"}
+{"timestamp":"2026-08-17T15:04:46.790Z","level":"LOG","message":"page-content SAVED: home title= Your Journey, seo preserved/updated; at 2026-08-17T15:04:46.789Z"}
+{"timestamp":"2026-08-17T15:06:46.167Z","level":"LOG","message":"page-content POST home keys= 19 title= Your Journey. files= false"}
+{"timestamp":"2026-08-17T15:06:46.171Z","level":"LOG","message":"page-content SAVED: home title= Your Journey. seo preserved/updated; at 2026-08-17T15:06:46.170Z"}
+{"timestamp":"2026-08-17T15:11:50.466Z","level":"LOG","message":"page-content POST home keys= 17 title= Your Journey. files= true"}
+{"timestamp":"2026-08-17T15:11:50.473Z","level":"LOG","message":"page-content SAVED: home title= Your Journey. seo preserved/updated; at 2026-08-17T15:11:50.472Z"}
+{"timestamp":"2026-08-17T15:12:49.706Z","level":"LOG","message":"page-content POST home keys= 17 title= Your Journey. files= true"}
+{"timestamp":"2026-08-17T15:12:49.710Z","level":"LOG","message":"page-content SAVED: home title= Your Journey. seo preserved/updated; at 2026-08-17T15:12:49.709Z"}
+{"timestamp":"2026-08-17T15:23:39.817Z","level":"LOG","message":"page-content POST contact keys= 17 title= Let's Plan Your files= true"}
+{"timestamp":"2026-08-17T15:23:39.820Z","level":"LOG","message":"page-content SAVED: contact title= Let's Plan Your seo preserved/updated; at 2026-08-17T15:23:39.819Z"}
+{"timestamp":"2026-08-17T15:39:26.185Z","level":"LOG","message":"page-content POST contact keys= 17 title= Let's Plan Your files= true"}
+{"timestamp":"2026-08-17T15:39:26.188Z","level":"LOG","message":"page-content SAVED: contact title= Let's Plan Your seo preserved/updated; at 2026-08-17T15:39:26.187Z"}
+{"timestamp":"2026-08-17T15:46:21.900Z","level":"LOG","message":"page-content POST home keys= 19 title= Your Journey. files= false"}
+{"timestamp":"2026-08-17T15:46:21.903Z","level":"LOG","message":"page-content SAVED: home title= Your Journey. seo preserved/updated; at 2026-08-17T15:46:21.903Z"}
+{"timestamp":"2026-08-17T16:28:28.491Z","level":"LOG","message":"page-content POST home keys= 19 title= Your Journey. files= false"}
+{"timestamp":"2026-08-17T16:28:28.495Z","level":"LOG","message":"page-content SAVED: home title= Your Journey. seo preserved/updated; at 2026-08-17T16:28:28.495Z"}
+{"timestamp":"2026-08-17T16:28:33.702Z","level":"LOG","message":"page-content POST home keys= 19 title= Your Journey. files= false"}
+{"timestamp":"2026-08-17T16:28:33.706Z","level":"LOG","message":"page-content SAVED: home title= Your Journey. seo preserved/updated; at 2026-08-17T16:28:33.705Z"}
+{"timestamp":"2026-08-17T16:28:39.641Z","level":"LOG","message":"page-content POST home keys= 19 title= Your Journey. files= false"}
+{"timestamp":"2026-08-17T16:28:39.644Z","level":"LOG","message":"page-content SAVED: home title= Your Journey. seo preserved/updated; at 2026-08-17T16:28:39.644Z"}
+{"timestamp":"2026-08-17T16:29:05.128Z","level":"LOG","message":"page-content POST domestic keys= 19 title= Domestic Tour Packages files= false"}
+{"timestamp":"2026-08-17T16:29:05.131Z","level":"LOG","message":"page-content SAVED: domestic title= Domestic Tour Packages seo preserved/updated; at 2026-08-17T16:29:05.131Z"}
+{"timestamp":"2026-08-17T16:29:13.797Z","level":"LOG","message":"page-content POST domestic keys= 19 title= Domestic Tour Packages files= false"}
+{"timestamp":"2026-08-17T16:29:13.801Z","level":"LOG","message":"page-content SAVED: domestic title= Domestic Tour Packages seo preserved/updated; at 2026-08-17T16:29:13.800Z"}
+{"timestamp":"2026-08-17T16:30:08.084Z","level":"LOG","message":"page-content POST honeymoon keys= 19 title= Your Dream Honeymoon files= false"}
+{"timestamp":"2026-08-17T16:30:08.089Z","level":"LOG","message":"page-content SAVED: honeymoon title= Your Dream Honeymoon seo preserved/updated; at 2026-08-17T16:30:08.088Z"}
+{"timestamp":"2026-08-17T18:42:02.109Z","level":"LOG","message":"page-content POST international keys= 19 title= International Tour Packages files= false"}
+{"timestamp":"2026-08-17T18:42:02.114Z","level":"LOG","message":"page-content SAVED: international title= International Tour Packages seo preserved/updated; at 2026-08-17T18:42:02.114Z"}
+{"timestamp":"2026-08-17T18:42:46.141Z","level":"LOG","message":"page-content POST honeymoon keys= 19 title= Your Dream Honeymoon files= false"}
+{"timestamp":"2026-08-17T18:42:46.145Z","level":"LOG","message":"page-content SAVED: honeymoon title= Your Dream Honeymoon seo preserved/updated; at 2026-08-17T18:42:46.144Z"}
+{"timestamp":"2026-08-17T18:43:18.042Z","level":"LOG","message":"page-content POST honeymoon keys= 19 title= Your Dream Honeymoon files= false"}
+{"timestamp":"2026-08-17T18:43:18.045Z","level":"LOG","message":"page-content SAVED: honeymoon title= Your Dream Honeymoon seo preserved/updated; at 2026-08-17T18:43:18.045Z"}
+{"timestamp":"2026-08-17T18:45:19.372Z","level":"LOG","message":"page-content POST honeymoon keys= 19 title= Your Dream Honeymoon files= false"}
+{"timestamp":"2026-08-17T18:45:19.377Z","level":"LOG","message":"page-content SAVED: honeymoon title= Your Dream Honeymoon seo preserved/updated; at 2026-08-17T18:45:19.376Z"}
+{"timestamp":"2026-08-17T18:45:27.769Z","level":"LOG","message":"page-content POST honeymoon keys= 19 title= Your Dream Honeymoon files= false"}
+{"timestamp":"2026-08-17T18:45:27.773Z","level":"LOG","message":"page-content SAVED: honeymoon title= Your Dream Honeymoon seo preserved/updated; at 2026-08-17T18:45:27.772Z"}
+{"timestamp":"2026-08-17T18:51:59.983Z","level":"LOG","message":"page-content POST honeymoon keys= 19 title= Your Dream Honeymoon files= false"}
+{"timestamp":"2026-08-17T18:51:59.987Z","level":"LOG","message":"page-content SAVED: honeymoon title= Your Dream Honeymoon seo preserved/updated; at 2026-08-17T18:51:59.986Z"}
+{"timestamp":"2026-08-17T18:52:13.128Z","level":"LOG","message":"page-content POST honeymoon keys= 19 title= Your Dream Honeymoon files= false"}
+{"timestamp":"2026-08-17T18:52:13.133Z","level":"LOG","message":"page-content SAVED: honeymoon title= Your Dream Honeymoon seo preserved/updated; at 2026-08-17T18:52:13.133Z"}
+{"timestamp":"2026-08-17T18:52:18.376Z","level":"LOG","message":"page-content POST honeymoon keys= 19 title= Your Dream Honeymoon files= false"}
+{"timestamp":"2026-08-17T18:52:18.380Z","level":"LOG","message":"page-content SAVED: honeymoon title= Your Dream Honeymoon seo preserved/updated; at 2026-08-17T18:52:18.379Z"}
+{"timestamp":"2026-08-17T22:28:18.632Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }"}
+{"timestamp":"2026-08-17T22:28:18.633Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ⌘ override existing { override: true }"}
+{"timestamp":"2026-08-17T22:28:18.633Z","level":"LOG","message":"◇ injected env (0) from ../../config/.env // tip: ⌘ enable debugging { debug: true }"}
+{"timestamp":"2026-08-17T22:28:18.748Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }"}
+{"timestamp":"2026-08-17T22:28:18.885Z","level":"WARN","message":"WARNING: SESSION_SECRET unset — using built-in fallback. Set SESSION_SECRET in Hostinger Node.js env for stronger admin sessions."}
+{"timestamp":"2026-08-17T22:28:18.903Z","level":"LOG","message":"MySQL Connected"}
+{"timestamp":"2026-08-17T22:28:18.919Z","level":"LOG","message":"Phase3 schema ready"}
+{"timestamp":"2026-08-17T22:28:18.923Z","level":"LOG","message":"page-content: loaded from database (7 pages)"}
+{"timestamp":"2026-08-17T22:28:18.923Z","level":"LOG","message":"page-content store ready: database swayogi_page_content"}
+{"timestamp":"2026-08-17T22:28:18.926Z","level":"LOG","message":"server is listeniing in port no 8080"}
+{"timestamp":"2026-08-17T22:28:18.926Z","level":"LOG","message":"SWAYOGI BOOT OK — build 20260810seo2 — 2026-08-17T22:28:18.926Z"}
+{"timestamp":"2026-08-17T23:11:03.171Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ⌘ override existing { override: true }"}
+{"timestamp":"2026-08-17T23:11:03.173Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }"}
+{"timestamp":"2026-08-17T23:11:03.173Z","level":"LOG","message":"◇ injected env (0) from ../../config/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }"}
+{"timestamp":"2026-08-17T23:11:03.312Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }"}
+{"timestamp":"2026-08-17T23:11:03.463Z","level":"WARN","message":"WARNING: SESSION_SECRET unset — using built-in fallback. Set SESSION_SECRET in Hostinger Node.js env for stronger admin sessions."}
+{"timestamp":"2026-08-17T23:11:03.486Z","level":"LOG","message":"MySQL Connected"}
+{"timestamp":"2026-08-17T23:11:03.505Z","level":"LOG","message":"Phase3 schema ready"}
+{"timestamp":"2026-08-17T23:11:03.509Z","level":"LOG","message":"page-content: loaded from database (7 pages)"}
+{"timestamp":"2026-08-17T23:11:03.509Z","level":"LOG","message":"page-content store ready: database swayogi_page_content"}
+{"timestamp":"2026-08-17T23:11:03.512Z","level":"LOG","message":"server is listeniing in port no 8080"}
+{"timestamp":"2026-08-17T23:11:03.512Z","level":"LOG","message":"SWAYOGI BOOT OK — build 20260810seo2 — 2026-08-17T23:11:03.512Z"}
+{"timestamp":"2026-08-18T01:44:02.377Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }"}
+{"timestamp":"2026-08-18T01:44:02.379Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]"}
+{"timestamp":"2026-08-18T01:44:02.379Z","level":"LOG","message":"◇ injected env (0) from ../../config/.env // tip: ⌘ enable debugging { debug: true }"}
+{"timestamp":"2026-08-18T01:44:02.517Z","level":"LOG","message":"◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]"}
+{"timestamp":"2026-08-18T01:44:02.663Z","level":"WARN","message":"WARNING: SESSION_SECRET unset — using built-in fallback. Set SESSION_SECRET in Hostinger Node.js env for stronger admin sessions."}
+{"timestamp":"2026-08-18T01:44:02.682Z","level":"LOG","message":"MySQL Connected"}
+{"timestamp":"2026-08-18T01:44:02.700Z","level":"LOG","message":"Phase3 schema ready"}
+{"timestamp":"2026-08-18T01:44:02.705Z","level":"LOG","message":"page-content: loaded from database (7 pages)"}
+{"timestamp":"2026-08-18T01:44:02.705Z","level":"LOG","message":"page-content store ready: database swayogi_page_content"}
+{"timestamp":"2026-08-18T01:44:02.708Z","level":"LOG","message":"server is listeniing in port no 8080"}
+{"timestamp":"2026-08-18T01:44:02.708Z","level":"LOG","message":"SWAYOGI BOOT OK — build 20260810seo2 — 2026-08-18T01:44:02.708Z"}
