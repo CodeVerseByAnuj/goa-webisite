@@ -1,0 +1,373 @@
+<% layout('/layouts/boilerplate.ejs') -%>
+
+<link rel="stylesheet" href="/css/goa-2026.css?v=20260820">
+
+<%
+  var heroBg = (typeof heroImage === "string" && heroImage) ? heroImage : "";
+  var homeReviews = (typeof reviews !== "undefined" && reviews && reviews.length) ? reviews : [];
+  var s = (typeof site !== "undefined" && site) ? site : {};
+  var brand = s.siteName || "Swayogi Travels";
+
+  var uspItems = [
+    { icon: "fa-hand-holding-dollar", label: "No Hidden Charges" },
+    { icon: "fa-route", label: "Local Goa Experts" },
+    { icon: "fa-hotel", label: "Handpicked Beach Resorts" },
+    { icon: "fa-headset", label: "24×7 Customer Support" },
+    { icon: "fa-sliders", label: "Easy Customization" },
+    { icon: "fa-users", label: "Thousands of Happy Travellers" }
+  ];
+
+  var glanceItems = [
+    { icon: "fa-sun", title: "Best Time to Visit", sub: "November – February" },
+    { icon: "fa-calendar-days", title: "Ideal Duration", sub: "3N/4D to 6N/7D" },
+    { icon: "fa-umbrella-beach", title: "Known For", sub: "Beaches, Nightlife, Heritage" },
+    { icon: "fa-indian-rupee-sign", title: "Currency", sub: "Indian Rupee (₹)" }
+  ];
+
+  var includeBoxes = [
+    { icon: "fa-hotel", title: "Accommodation", items: ["Beachside 3-star hotels & resorts", "Pool & sea-view options", "Family & couple-friendly stays"] },
+    { icon: "fa-utensils", title: "Meals", items: ["Daily breakfast", "Meal upgrades available", "Local Goan cuisine experiences"] },
+    { icon: "fa-car", title: "Transfers", items: ["Airport / railway pickup & drop", "Private AC vehicle", "Sightseeing transfers"] },
+    { icon: "fa-camera", title: "Sightseeing", items: ["North & South Goa tour", "Beaches, forts & churches", "Local guide support"] },
+    { icon: "fa-water", title: "Water Sports & Activities", items: ["Parasailing & jet-ski options", "Dudhsagar Falls trip", "Sunset cruise add-on"] },
+    { icon: "fa-shield-halved", title: "Travel Assurance", items: ["24×7 trip assistance", "Trusted local partners", "Secure booking support"] }
+  ];
+
+  var packages = [
+    {
+      badge: "Budget Pick", badgeClass: "gp-card__badge--gold",
+      title: "Goa Budget Beach Getaway", nights: "3N/4D", loc: "Baga & Calangute",
+      desc: "Comfortable beachside stay, daily breakfast, airport transfers and guided North Goa sightseeing.",
+      price: "8,499",
+      img: "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      badge: "Best Seller", badgeClass: "gp-card__badge--navy",
+      title: "Goa Beach & Heritage Explorer", nights: "4N/5D", loc: "North & South Goa",
+      desc: "Dudhsagar Falls jeep safari, Old Goa UNESCO churches, sunset cruise and beach-hopping.",
+      price: "11,999",
+      img: "https://images.unsplash.com/photo-1587922546307-776227941871?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      badge: "Most Loved", badgeClass: "gp-card__badge--blue",
+      title: "Goa Honeymoon Special", nights: "3N/4D", loc: "Candolim & Anjuna",
+      desc: "Romantic beach resort, candlelight dinner, couple spa option and private transfers.",
+      price: "13,499",
+      img: "https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      badge: "Family Favourite", badgeClass: "gp-card__badge--purple",
+      title: "Goa Family Package", nights: "5N/6D", loc: "North & South Goa",
+      desc: "Pool resort stay, water sports, island cruise and kid-friendly sightseeing.",
+      price: "15,999",
+      img: "https://images.unsplash.com/photo-1512100356356-de1b84283e18?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      badge: "Squad Goals", badgeClass: "gp-card__badge--teal",
+      title: "Goa Friends & Group Tour", nights: "4N/5D", loc: "Baga & Anjuna",
+      desc: "Beach parties, pub-hopping, shared villa stay and group-friendly activities for your crew.",
+      price: "10,999",
+      img: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      badge: "Adrenaline Rush", badgeClass: "gp-card__badge--orange",
+      title: "Goa Adventure Sports Package", nights: "3N/4D", loc: "North Goa",
+      desc: "Scuba diving, parasailing, jet-ski, banana boat rides and a fort trek for thrill-seekers.",
+      price: "12,799",
+      img: "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      badge: "Comfort Plus", badgeClass: "gp-card__badge--teal",
+      title: "Goa Seniors & Relaxation Package", nights: "5N/6D", loc: "South Goa",
+      desc: "Leisurely pace, wheelchair-friendly stays, spa & wellness time and comfortable heritage sightseeing.",
+      price: "11,499",
+      img: "https://images.unsplash.com/photo-1566837496632-2c0f3e5e9f1e?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      badge: "MICE Ready", badgeClass: "gp-card__badge--navy",
+      title: "Goa Corporate Team Outing", nights: "2N/3D", loc: "North Goa",
+      desc: "Conference-ready resorts, team-building activities, group transport and a dedicated event coordinator.",
+      price: "10,799",
+      img: "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      badge: "Culture Trail", badgeClass: "gp-card__badge--gold",
+      title: "Goa Temple & Heritage Circuit", nights: "3N/4D", loc: "Old Goa & Ponda",
+      desc: "Old Goa UNESCO churches, Mangeshi & Shantadurga temples and a spice plantation visit with a local guide.",
+      price: "10,499",
+      img: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=800&q=80"
+    }
+  ];
+
+  var places = [
+    { title: "Baga & Calangute Beach", img: "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=600&q=80" },
+    { title: "Dudhsagar Falls", img: "https://images.unsplash.com/photo-1580746738099-1f0c37374a71?auto=format&fit=crop&w=600&q=80" },
+    { title: "Old Goa Churches", img: "https://images.unsplash.com/photo-1587922546307-776227941871?auto=format&fit=crop&w=600&q=80" },
+    { title: "Anjuna Flea Market", img: "https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=600&q=80" },
+    { title: "Fort Aguada", img: "https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?auto=format&fit=crop&w=600&q=80" },
+    { title: "Palolem Beach", img: "https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=600&q=80" }
+  ];
+
+  var whyItems = [
+    { icon: "fa-route", label: "Custom Itineraries" },
+    { icon: "fa-hotel", label: "Verified Hotels & Resorts" },
+    { icon: "fa-tags", label: "Transparent Pricing" },
+    { icon: "fa-user-tie", label: "Dedicated Trip Expert" },
+    { icon: "fa-credit-card", label: "Easy Online Payments" },
+    { icon: "fa-headset", label: "24×7 Travel Support" }
+  ];
+
+  var faqLeft = [
+    { q: "What is the best time to visit Goa?", a: "November to February is ideal for pleasant weather. Monsoon (June–September) is scenic, though some water sports may pause." },
+    { q: "What's included in the package price?", a: "Stay, daily breakfast, private transfers and sightseeing are typically included. Flights and monument entry fees are usually extra unless mentioned." },
+    { q: "Can I customize my Goa itinerary?", a: "Yes. Our travel experts tailor hotels, duration, activities and add-ons to your budget and preferences." },
+    { q: "Is airfare included?", a: "Airfare is optional and can be added based on your preferred travel dates and budget." }
+  ];
+  var faqRight = [
+    { q: "Do you offer discounts for groups?", a: "Yes, groups of 6 or more travellers get special group pricing — reach out for a custom quote." },
+    { q: "Which area is best to stay in?", a: "North Goa (Baga, Calangute, Anjuna) suits nightlife and beach-hopping; South Goa (Palolem, Colva) is quieter and family-friendly." },
+    { q: "What payment options are available?", a: "UPI, cards, net banking and secure online payment options are available." },
+    { q: "How early should I book?", a: "We recommend booking 2–3 weeks in advance, especially during peak season (December–January)." }
+  ];
+
+  var waMsg = encodeURIComponent("Hello " + brand + ", I'm interested in a Goa tour package. Please share details.");
+%>
+
+<div class="gp-page">
+
+  <!-- HERO -->
+  <section class="gp-hero">
+    <div class="gp-hero__bg" aria-hidden="true"></div>
+    <div class="gp-wrap gp-hero__inner">
+      <p class="gp-eyebrow">Goa, India</p>
+      <h1>Sun, Sand &amp; Soul — <span>Goa Tour Packages</span></h1>
+      <p class="gp-sub">
+        Handpicked beach resorts, North &amp; South Goa sightseeing and flexible itineraries — planned by
+        <%= brand %>'s local experts, with transparent pricing and 24×7 support.
+      </p>
+      <div class="gp-ctas">
+        <a href="#gpPackages" class="gp-btn gp-btn--gold"><i class="fa-solid fa-suitcase"></i> View Packages</a>
+        <a href="/contact" class="gp-btn gp-btn--outline-light"><i class="fa-solid fa-headset"></i> Get Free Quote</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- USP -->
+  <section class="gp-usp">
+    <div class="gp-wrap">
+      <div class="gp-usp-row">
+        <% uspItems.forEach(function (u) { %>
+          <div><i class="fa-solid <%= u.icon %>"></i><span><%= u.label %></span></div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- AT A GLANCE -->
+  <section class="gp-section">
+    <div class="gp-wrap">
+      <div class="gp-glance-row">
+        <% glanceItems.forEach(function (g) { %>
+          <div class="gp-glance">
+            <i class="fa-solid <%= g.icon %>"></i>
+            <div>
+              <strong><%= g.title %></strong>
+              <span><%= g.sub %></span>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHAT'S INCLUDED -->
+  <section class="gp-section gp-section--soft">
+    <div class="gp-wrap">
+      <div class="gp-title-center">
+        <h2>What's Included in Your Goa Package?</h2>
+      </div>
+      <div class="gp-include-grid">
+        <% includeBoxes.forEach(function (box) { %>
+          <article class="gp-include">
+            <span class="gp-ico"><i class="fa-solid <%= box.icon %>"></i></span>
+            <h3><%= box.title %></h3>
+            <ul>
+              <% box.items.forEach(function (item) { %>
+                <li><i class="fa-solid fa-check"></i><span><%= item %></span></li>
+              <% }) %>
+            </ul>
+          </article>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- PACKAGES -->
+  <section class="gp-section" id="gpPackages">
+    <div class="gp-wrap">
+      <div class="gp-head">
+        <h2>Featured Goa Packages</h2>
+        <a href="/contact" class="gp-link">Ask For Custom Package <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+      <div class="gp-pkg-grid">
+        <% packages.forEach(function (p) { %>
+          <article class="gp-card">
+            <div class="gp-card__media">
+              <span class="gp-card__badge <%= p.badgeClass %>"><%= p.badge %></span>
+              <img src="<%= p.img %>" alt="<%= p.title %>" loading="lazy">
+            </div>
+            <div class="gp-card__body">
+              <h3><%= p.title %></h3>
+              <p class="gp-card__loc"><i class="fa-solid fa-location-dot"></i><%= p.nights %> · <%= p.loc %></p>
+              <p class="gp-card__desc"><%= p.desc %></p>
+              <div class="gp-card__foot">
+                <div class="gp-card__price">
+                  <small>Starting from</small>
+                  <strong>₹<%= p.price %></strong> <small>/ person</small>
+                </div>
+                <div class="gp-card__actions">
+                  <a href="/contact" class="gp-btn gp-btn--navy">Get Quote</a>
+                  <% if (s.whatsappUrl) { %>
+                    <a href="<%= s.whatsappUrl %>?text=<%= waMsg %>" target="_blank" rel="noopener noreferrer" class="gp-btn gp-btn--wa"><i class="fa-brands fa-whatsapp"></i> Chat</a>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLACES -->
+  <section class="gp-section gp-section--soft">
+    <div class="gp-wrap">
+      <div class="gp-title-center">
+        <h2>Places You'll Love in Goa</h2>
+      </div>
+      <div class="gp-place-row">
+        <% places.forEach(function (pl) { %>
+          <figure class="gp-place">
+            <img src="<%= pl.img %>" alt="<%= pl.title %>" loading="lazy">
+            <figcaption class="gp-place__copy"><h3><%= pl.title %></h3></figcaption>
+          </figure>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY CHOOSE -->
+  <section class="gp-section">
+    <div class="gp-wrap">
+      <div class="gp-title-center">
+        <h2>Why Travellers Choose <%= brand %> for Goa</h2>
+      </div>
+      <div class="gp-why-row">
+        <% whyItems.forEach(function (w) { %>
+          <div class="gp-why">
+            <span class="gp-ico gp-ico--circle"><i class="fa-solid <%= w.icon %>"></i></span>
+            <h3><%= w.label %></h3>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section class="gp-section gp-section--soft">
+    <div class="gp-wrap">
+      <div class="gp-title-center">
+        <h2>What Our Travellers Say</h2>
+      </div>
+      <div class="gp-reviews">
+        <% if (homeReviews.length) { %>
+          <% homeReviews.slice(0, 3).forEach(function (r) {
+            var stars = Math.max(1, Math.min(5, Number(r.rating) || 5));
+            var img = r.image || ("https://ui-avatars.com/api/?name=" + encodeURIComponent(r.customer_name || "Traveller") + "&background=0B1F3A&color=D4AF37");
+          %>
+            <article class="gp-review">
+              <img class="gp-review__avatar" src="<%= img %>" alt="<%= r.customer_name %>">
+              <div class="gp-stars"><% for (var st = 0; st < stars; st++) { %>★<% } %></div>
+              <p>"<%= r.review %>"</p>
+              <h4><%= r.customer_name %></h4>
+              <span><%= r.destination || "Goa" %></span>
+            </article>
+          <% }) %>
+        <% } else { %>
+          <%
+            var fbReviews = [
+              { name: "Neha & Family", place: "Goa", text: "Beautiful beach resort, smooth transfers and a well-planned itinerary. Great value for money." },
+              { name: "Arjun Kapoor", place: "Goa", text: "The Dudhsagar Falls trip and sunset cruise were the highlights. Transparent pricing, no surprises." },
+              { name: "Priyanka & Rahul", place: "Goa", text: "Our honeymoon in Goa was perfectly organized — romantic stay and thoughtful little touches throughout." }
+            ];
+          %>
+          <% fbReviews.forEach(function (r) { %>
+            <article class="gp-review">
+              <img class="gp-review__avatar" src="https://ui-avatars.com/api/?name=<%= encodeURIComponent(r.name) %>&background=0B1F3A&color=D4AF37" alt="<%= r.name %>">
+              <div class="gp-stars">★★★★★</div>
+              <p>"<%= r.text %>"</p>
+              <h4><%= r.name %></h4>
+              <span><%= r.place %></span>
+            </article>
+          <% }) %>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="gp-section">
+    <div class="gp-wrap">
+      <div class="gp-title-center">
+        <h2>Frequently Asked Questions</h2>
+      </div>
+      <div class="gp-faq">
+        <div class="gp-faq__col">
+          <% faqLeft.forEach(function (f, i) { %>
+            <details<%= i === 0 ? " open" : "" %>>
+              <summary><%= f.q %></summary>
+              <p><%= f.a %></p>
+            </details>
+          <% }) %>
+        </div>
+        <div class="gp-faq__col">
+          <% faqRight.forEach(function (f) { %>
+            <details>
+              <summary><%= f.q %></summary>
+              <p><%= f.a %></p>
+            </details>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="gp-cta">
+    <div class="gp-wrap">
+      <h2>Ready to Pack Your Bags for Goa?</h2>
+      <p>Tell us your dates and group size — get a free personalized quote from our Goa travel experts.</p>
+      <div class="gp-ctas gp-ctas--center">
+        <a href="/contact" class="gp-btn gp-btn--gold"><i class="fa-solid fa-file-pen"></i> Get Free Quote</a>
+        <% if (s.whatsappUrl) { %>
+          <a href="<%= s.whatsappUrl %>?text=<%= waMsg %>" class="gp-btn gp-btn--wa" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i> WhatsApp Us</a>
+        <% } %>
+        <% if (s.phoneTel) { %>
+          <a href="tel:<%= s.phoneTel %>" class="gp-btn gp-btn--call"><i class="fa-solid fa-phone"></i> Call Now</a>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+  <!-- UTIL BAR -->
+  <section class="gp-util">
+    <div class="gp-wrap">
+      <div class="gp-util__row">
+        <% uspItems.slice(0, 4).forEach(function (u) { %>
+          <div><span class="gp-util__icon"><i class="fa-solid <%= u.icon %>"></i></span><span><%= u.label %></span></div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+</div>

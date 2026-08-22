@@ -57,7 +57,7 @@ const RESERVED_CUSTOM_PAGE_SLUGS = new Set([
   "admin", "api", "tour", "tours", "domestic", "international", "honeymoon",
   "contact", "blog", "booking", "destination", "packages", "uploads", "public",
   "login", "css", "js", "images", "favicon.ico", "build.txt", "robots.txt",
-  "sitemap.xml", "health", "status", "about-us", "gallery"
+  "sitemap.xml", "health", "status", "about-us", "gallery", "goa"
 ]);
 
 function normalizeCustomPageSlug(value) {
@@ -251,7 +251,9 @@ app.use(session({
     cookie: {
         httpOnly: true,
         sameSite: "lax",
-        secure: true,
+        // "auto" reads req.secure (trust proxy is set above), so this stays
+        // secure behind the production HTTPS proxy but works on local http
+        secure: "auto",
         maxAge: 8 * 60 * 60 * 1000
     }
 }));
@@ -810,6 +812,61 @@ app.get("/honeymoon", async (req, res) => {
     } catch (err) {
         console.log(err);
         res.send("Database Error");
+    }
+});
+
+// GOA LANDING PAGE
+app.get("/goa", async (req, res) => {
+    try {
+        let heroImage = "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=2000&q=85";
+        try {
+            const [goaLoc] = await db.query(
+                "SELECT * FROM locations WHERE LOWER(name) LIKE '%goa%' ORDER BY sort_order ASC LIMIT 1"
+            );
+            if (goaLoc[0] && goaLoc[0].image) {
+                heroImage = "/uploads/" + goaLoc[0].image;
+            }
+        } catch (eLoc) {
+            console.log("goa location:", eLoc.message);
+        }
+
+        let reviews = [];
+        try {
+            const [dbReviews] = await db.query(
+                "SELECT * FROM reviews WHERE status='Enable' AND destination LIKE '%Goa%' ORDER BY id DESC LIMIT 6"
+            );
+            reviews = await getHomeReviews(dbReviews);
+        } catch (eRev) {
+            console.log("goa reviews:", eRev.message);
+            reviews = [];
+        }
+
+        const pub = siteSettings.getPublicSettings();
+        const brand = pub.siteName || "Swayogi Travels";
+        const siteOrigin = seoXml.siteOrigin();
+        const canonical = siteOrigin + "/goa";
+        const seoDescription = "Explore " + brand + "'s handpicked Goa tour packages — beaches, heritage, honeymoon and family getaways with transparent pricing and 24x7 support.";
+        const ogImageAbs = heroImage.indexOf("http") === 0
+            ? heroImage
+            : (siteOrigin + (heroImage.startsWith("/") ? heroImage : "/" + heroImage));
+
+        res.render("pages/goa.ejs", {
+            currentPage: "goa",
+            heroImage,
+            reviews,
+            seoOverride: {
+                title: "Goa Tour Packages | " + brand,
+                description: seoDescription,
+                canonical: canonical,
+                ogTitle: "Goa Tour Packages | " + brand,
+                ogDescription: seoDescription,
+                ogImage: ogImageAbs,
+                robots: "index, follow"
+            }
+        });
+    } catch (err) {
+        console.log(err);
+        res.status(500).send("Server Error");
     }
 });
 
