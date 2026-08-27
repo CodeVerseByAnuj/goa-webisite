@@ -22,6 +22,18 @@
 .gp-page *::before,
 .gp-page *::after { box-sizing: border-box; }
 
+.gp-page img { max-width: 100%; height: auto; }
+
+.gp-page .gp-sub,
+.gp-page .gp-card__desc,
+.gp-page .gp-review > p,
+.gp-page .gp-faq details p {
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  -ms-hyphens: auto;
+  overflow-wrap: break-word;
+}
+
 .gp-wrap {
   width: min(1180px, 92%);
   margin-left: auto;
@@ -168,10 +180,12 @@
 
 .gp-sub {
   margin: 0 0 22px;
-  font-size: 14px;
-  line-height: 1.7;
+  font-size: 15px;
+  line-height: 1.75;
   color: rgba(255,255,255,.92);
   max-width: 50ch;
+  text-align: justify;
+  text-justify: inter-word;
 }
 
 .gp-hero__meta {
@@ -332,10 +346,11 @@
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: var(--muted);
-  line-height: 1.35;
+  line-height: 1.45;
 }
+.gp-include li span { text-align: left; }
 
 .gp-include li i {
   color: var(--gold);
@@ -416,9 +431,11 @@
 
 .gp-card__desc {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
-  line-height: 1.5;
+  line-height: 1.6;
+  text-align: justify;
+  text-justify: inter-word;
 }
 
 .gp-card__foot {
@@ -538,11 +555,13 @@
 
 .gp-review > p {
   margin: 0 0 14px;
-  font-size: 13px;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.65;
   font-style: italic;
   color: var(--ink);
   min-height: 66px;
+  text-align: justify;
+  text-justify: inter-word;
 }
 
 .gp-review h4 {
@@ -598,9 +617,11 @@
 .gp-faq details p {
   margin: 0;
   padding: 0 16px 14px;
-  font-size: 13px;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.65;
   color: var(--muted);
+  text-align: justify;
+  text-justify: inter-word;
 }
 
 /* ---------- CTA ---------- */
@@ -622,9 +643,12 @@
 }
 
 .gp-cta p {
-  margin: 0 0 18px;
+  margin: 0 auto 18px;
   color: rgba(255,255,255,.9);
-  font-size: 13.5px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  max-width: 60ch;
+  text-align: center;
 }
 
 /* ---------- UTIL BAR ---------- */
@@ -706,4 +730,22 @@
   .gp-hero__inner { padding: 88px 0 40px; }
   .gp-place { height: 180px; }
   .gp-cta { padding: 28px 0 !important; }
+}
+
+@media (max-width: 480px) {
+  .gp-wrap { width: 94%; }
+  .gp-eyebrow { font-size: 12px; }
+  .gp-hero h1 { font-size: clamp(1.6rem, 7vw, 2.1rem); line-height: 1.2; }
+  .gp-sub { font-size: 13.5px; max-width: none; }
+  .gp-btn { width: 100%; padding: 12px 16px; }
+  .gp-ctas { flex-direction: column; align-items: stretch; }
+  .gp-ctas .gp-btn { width: 100%; }
+  .gp-include-grid { grid-template-columns: 1fr; }
+  .gp-place-row { grid-template-columns: 1fr; }
+  .gp-place { height: 200px; }
+  .gp-card__actions { grid-template-columns: 1fr; }
+  .gp-usp-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .gp-util__row { grid-template-columns: 1fr; }
+  .gp-util__row > div { border-right: 0 !important; justify-content: flex-start; }
+  .gp-head { flex-direction: column; align-items: flex-start; }
 }
