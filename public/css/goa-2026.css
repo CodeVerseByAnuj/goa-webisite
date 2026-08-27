@@ -7,7 +7,7 @@
   --navy: #0b1f3a;
   --gold: #d4af37;
   --ink: #152238;
-  --muted: #6b7280;
+  --muted: #5b6472;
   --line: #ebe6df;
   --soft: #faf8f5;
   --font: "Poppins", "Segoe UI", sans-serif;
@@ -16,6 +16,8 @@
   color: var(--ink);
   background: #fff;
   overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 .gp-page *,
@@ -28,9 +30,6 @@
 .gp-page .gp-card__desc,
 .gp-page .gp-review > p,
 .gp-page .gp-faq details p {
-  hyphens: auto;
-  -webkit-hyphens: auto;
-  -ms-hyphens: auto;
   overflow-wrap: break-word;
 }
 
@@ -47,7 +46,7 @@
   gap: 8px;
   padding: 12px 20px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
   text-decoration: none;
   border: 1.5px solid transparent;
@@ -157,7 +156,7 @@
 
 .gp-eyebrow {
   margin: 0 0 12px;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -180,12 +179,10 @@
 
 .gp-sub {
   margin: 0 0 22px;
-  font-size: 15px;
-  line-height: 1.75;
-  color: rgba(255,255,255,.92);
-  max-width: 50ch;
-  text-align: justify;
-  text-justify: inter-word;
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: rgba(255,255,255,.95);
+  max-width: 52ch;
 }
 
 .gp-hero__meta {
@@ -193,8 +190,8 @@
   gap: 18px;
   flex-wrap: wrap;
   margin-top: 20px;
-  font-size: 12.5px;
-  color: rgba(255,255,255,.85);
+  font-size: 13px;
+  color: rgba(255,255,255,.9);
 }
 .gp-hero__meta span { display: inline-flex; align-items: center; gap: 6px; }
 .gp-hero__meta i { color: var(--gold); }
@@ -232,15 +229,15 @@
   gap: 8px !important;
   flex: 1 1 0 !important;
   min-width: 0 !important;
-  font-size: 12px !important;
+  font-size: 13px !important;
   font-weight: 600 !important;
   color: #0b1f3a !important;
-  line-height: 1.3 !important;
+  line-height: 1.35 !important;
 }
 
 .gp-usp-row i {
   color: #d4af37 !important;
-  font-size: 16px !important;
+  font-size: 17px !important;
   line-height: 1;
 }
 
@@ -271,8 +268,8 @@
   font-size: 15px;
   flex-shrink: 0;
 }
-.gp-glance strong { display: block; font-size: 12.5px; color: var(--navy); }
-.gp-glance span { display: block; font-size: 11.5px; color: var(--muted); }
+.gp-glance strong { display: block; font-size: 14px; color: var(--navy); line-height: 1.3; }
+.gp-glance span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 
 /* ---------- SECTIONS ---------- */
 .gp-section { padding: 32px 0; background: #fff; }
@@ -328,8 +325,8 @@
 .gp-include h3 {
   margin: 0 0 10px;
   font-family: var(--display);
-  font-size: 14.5px;
-  line-height: 1.25;
+  font-size: 15px;
+  line-height: 1.3;
   color: var(--navy);
 }
 
@@ -346,9 +343,9 @@
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  font-size: 12.5px;
-  color: var(--muted);
-  line-height: 1.45;
+  font-size: 13.5px;
+  color: #5a6270;
+  line-height: 1.5;
 }
 .gp-include li span { text-align: left; }
 
@@ -394,8 +391,9 @@
   z-index: 2;
   background: var(--navy);
   color: #fff;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
+  letter-spacing: .01em;
   padding: 5px 14px 5px 12px;
   clip-path: polygon(0 0, 100% 0, 92% 50%, 100% 100%, 0 100%);
 }
@@ -424,18 +422,16 @@
 
 .gp-card__loc {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 .gp-card__loc i { color: var(--gold); margin-right: 4px; }
 
 .gp-card__desc {
   margin: 0;
-  font-size: 13px;
+  font-size: 13.5px;
   color: var(--muted);
   line-height: 1.6;
-  text-align: justify;
-  text-justify: inter-word;
 }
 
 .gp-card__foot {
@@ -447,7 +443,7 @@
 
 .gp-card__price small {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .gp-card__price strong {
@@ -460,7 +456,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
-.gp-card__actions .gp-btn { padding: 9px 8px; font-size: 12px; }
+.gp-card__actions .gp-btn { padding: 10px 8px; font-size: 12.5px; }
 
 /* ---------- PLACES ---------- */
 .gp-place-row {
@@ -498,7 +494,7 @@
 .gp-place__copy h3 {
   margin: 0;
   font-family: var(--display);
-  font-size: 13.5px;
+  font-size: 14.5px;
   color: #fff;
   line-height: 1.3;
 }
@@ -514,10 +510,10 @@
 .gp-why h3 {
   margin: 0;
   font-family: var(--font);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--navy);
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 /* ---------- REVIEWS ---------- */
@@ -560,8 +556,6 @@
   font-style: italic;
   color: var(--ink);
   min-height: 66px;
-  text-align: justify;
-  text-justify: inter-word;
 }
 
 .gp-review h4 {
@@ -572,7 +566,7 @@
 }
 
 .gp-review > span {
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--muted);
 }
 
@@ -596,9 +590,10 @@
   list-style: none;
   cursor: pointer;
   padding: 14px 42px 14px 16px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--navy);
+  line-height: 1.45;
   position: relative;
 }
 .gp-faq summary::-webkit-details-marker { display: none; }
@@ -620,8 +615,6 @@
   font-size: 14px;
   line-height: 1.65;
   color: var(--muted);
-  text-align: justify;
-  text-justify: inter-word;
 }
 
 /* ---------- CTA ---------- */
@@ -644,8 +637,8 @@
 
 .gp-cta p {
   margin: 0 auto 18px;
-  color: rgba(255,255,255,.9);
-  font-size: 14.5px;
+  color: rgba(255,255,255,.95);
+  font-size: 15px;
   line-height: 1.6;
   max-width: 60ch;
   text-align: center;
@@ -670,8 +663,9 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
+  line-height: 1.35;
   min-height: 54px;
   padding: 10px 14px;
   border-right: 1px solid rgba(255,255,255,.14);
@@ -686,7 +680,7 @@
   border-radius: 50%;
   background: rgba(212,175,55,.14);
 }
-.gp-util__row i { color: var(--gold); font-size: 13px; }
+.gp-util__row i { color: var(--gold); font-size: 14px; }
 
 /* ---------- RESPONSIVE ---------- */
 @media (max-width: 1100px) {
@@ -724,7 +718,7 @@
     gap: 12px 10px !important;
     padding: 14px 12px !important;
   }
-  .gp-usp-row > div { flex: unset !important; font-size: 11px !important; }
+  .gp-usp-row > div { flex: unset !important; font-size: 12.5px !important; }
   .gp-usp { margin-top: -16px; padding-bottom: 0; }
   .gp-hero { min-height: 58svh; }
   .gp-hero__inner { padding: 88px 0 40px; }
@@ -734,9 +728,9 @@
 
 @media (max-width: 480px) {
   .gp-wrap { width: 94%; }
-  .gp-eyebrow { font-size: 12px; }
-  .gp-hero h1 { font-size: clamp(1.6rem, 7vw, 2.1rem); line-height: 1.2; }
-  .gp-sub { font-size: 13.5px; max-width: none; }
+  .gp-eyebrow { font-size: 13px; }
+  .gp-hero h1 { font-size: clamp(1.7rem, 7vw, 2.1rem); line-height: 1.22; }
+  .gp-sub { font-size: 15px; line-height: 1.65; max-width: none; }
   .gp-btn { width: 100%; padding: 12px 16px; }
   .gp-ctas { flex-direction: column; align-items: stretch; }
   .gp-ctas .gp-btn { width: 100%; }
