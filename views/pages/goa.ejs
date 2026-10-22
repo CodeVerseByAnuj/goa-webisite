@@ -33,7 +33,47 @@
     { icon: "fa-shield-halved", title: "Travel Assurance", items: ["24×7 trip assistance", "Trusted local partners", "Secure booking support"] }
   ];
 
-  var packages = [
+  var dbTours = (typeof tours !== "undefined" && tours && tours.length) ? tours : [];
+
+  var badgeCycle = [
+    { badge: "Best Seller", badgeClass: "gp-card__badge--navy" },
+    { badge: "Most Loved", badgeClass: "gp-card__badge--blue" },
+    { badge: "Family Favourite", badgeClass: "gp-card__badge--purple" },
+    { badge: "Budget Pick", badgeClass: "gp-card__badge--gold" },
+    { badge: "Squad Goals", badgeClass: "gp-card__badge--teal" },
+    { badge: "Adrenaline Rush", badgeClass: "gp-card__badge--orange" }
+  ];
+
+  var packages;
+
+  if (dbTours.length) {
+    packages = dbTours.map(function (t, i) {
+      var rawDays = t.days;
+      var daysNum = parseInt(String(rawDays == null ? "" : rawDays).replace(/[^\d].*$/, ""), 10);
+      if (!Number.isFinite(daysNum) || daysNum < 1) daysNum = 1;
+      var nights = Math.max(daysNum - 1, 0);
+      var durationLabel = (typeof rawDays === "string" && /day|night/i.test(rawDays))
+        ? String(rawDays).trim()
+        : (nights + "N/" + daysNum + "D");
+      var priceNum = Number(t.price);
+      var b = badgeCycle[i % badgeCycle.length];
+      var desc = (t.description ? String(t.description).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() : "");
+      if (desc.length > 160) desc = desc.slice(0, 157).trim() + "…";
+      return {
+        id: t.id,
+        badge: t.badge || b.badge,
+        badgeClass: b.badgeClass,
+        title: t.title,
+        nights: durationLabel,
+        loc: t.location_name || "Goa",
+        desc: desc || "Handpicked Goa itinerary with stay, transfers and guided sightseeing.",
+        price: (Number.isFinite(priceNum) && priceNum > 0) ? priceNum.toLocaleString("en-IN") : "On Request",
+        img: t.image1 ? ("/uploads/" + t.image1) : "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=800&q=80",
+        href: "/tour/" + t.id
+      };
+    });
+  } else {
+  packages = [
     {
       badge: "Budget Pick", badgeClass: "gp-card__badge--gold",
       title: "Goa Budget Beach Getaway", nights: "3N/4D", loc: "Baga & Calangute",
@@ -98,6 +138,7 @@
       img: "https://images.unsplash.com/photo-1700938606457-ad817e35712a?auto=format&fit=crop&w=800&q=80"
     }
   ];
+  }
 
   var places = [
     { title: "Baga & Calangute Beach", img: "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=600&q=80" },
@@ -214,7 +255,10 @@
           <article class="gp-card">
             <div class="gp-card__media">
               <span class="gp-card__badge <%= p.badgeClass %>"><%= p.badge %></span>
-              <img src="<%= p.img %>" alt="<%= p.title %>" loading="lazy">
+              <% if (p.href) { %><a href="<%= p.href %>"><% } %>
+              <img src="<%= p.img %>" alt="<%= p.title %>" loading="lazy"
+                   onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=800&q=80';">
+              <% if (p.href) { %></a><% } %>
             </div>
             <div class="gp-card__body">
               <h3><%= p.title %></h3>
@@ -223,10 +267,10 @@
               <div class="gp-card__foot">
                 <div class="gp-card__price">
                   <small>Starting from</small>
-                  <strong>₹<%= p.price %></strong> <small>/ person</small>
+                  <strong><%= p.price === "On Request" ? p.price : "₹" + p.price %></strong> <small>/ person</small>
                 </div>
                 <div class="gp-card__actions">
-                  <a href="/contact" class="gp-btn gp-btn--navy">Get Quote</a>
+                  <a href="<%= p.href || '/contact' %>" class="gp-btn gp-btn--navy"><%= p.href ? 'View Details' : 'Get Quote' %></a>
                   <% if (s.whatsappUrl) { %>
                     <a href="<%= s.whatsappUrl %>?text=<%= waMsg %>" target="_blank" rel="noopener noreferrer" class="gp-btn gp-btn--wa"><i class="fa-brands fa-whatsapp"></i> Chat</a>
                   <% } %>

@@ -841,6 +841,36 @@ app.get("/goa", async (req, res) => {
             reviews = [];
         }
 
+        // Live Goa packages from the tours table (same as the Honeymoon page)
+        let tours = [];
+        try {
+            const [rows] = await db.query(
+                `SELECT tours.*, locations.name AS location_name
+                 FROM tours
+                 LEFT JOIN locations ON tours.location_id = locations.id
+                 WHERE LOWER(locations.name) LIKE '%goa%'
+                   AND (tours.status IS NULL OR tours.status='' OR LOWER(tours.status)='enable')
+                 ORDER BY tours.show_home DESC, tours.feature_order_home ASC, tours.id DESC`
+            );
+            tours = rows;
+
+            // No Goa-tagged tours yet — show the latest published packages instead
+            if (!tours.length) {
+                const [fallback] = await db.query(
+                    `SELECT tours.*, locations.name AS location_name
+                     FROM tours
+                     LEFT JOIN locations ON tours.location_id = locations.id
+                     WHERE (tours.status IS NULL OR tours.status='' OR LOWER(tours.status)='enable')
+                     ORDER BY tours.show_home DESC, tours.feature_order_home ASC, tours.id DESC
+                     LIMIT 9`
+                );
+                tours = fallback;
+            }
+        } catch (eTours) {
+            console.log("goa tours:", eTours.message);
+            tours = [];
+        }
+
         const pub = siteSettings.getPublicSettings();
         const brand = pub.siteName || "Swayogi Travels";
         const siteOrigin = seoXml.siteOrigin();
@@ -854,6 +884,7 @@ app.get("/goa", async (req, res) => {
             currentPage: "goa",
             heroImage,
             reviews,
+            tours,
             seoOverride: {
                 title: "Goa Tour Packages | " + brand,
                 description: seoDescription,
@@ -867,6 +898,58 @@ app.get("/goa", async (req, res) => {
     } catch (err) {
         console.log(err);
         res.status(500).send("Server Error");
+    }
+});
+
+// GOA PACKAGES API — JSON list of live Goa tours with price + image
+app.get("/api/goa", async (req, res) => {
+    try {
+        const { search, maxPrice, days } = req.query;
+        let sql = `
+            SELECT tours.id, tours.title, tours.price, tours.days, tours.image1,
+                   tours.description, tours.rating, locations.name AS location_name
+            FROM tours
+            LEFT JOIN locations ON tours.location_id = locations.id
+            WHERE LOWER(locations.name) LIKE '%goa%'
+              AND (tours.status IS NULL OR tours.status='' OR LOWER(tours.status)='enable')
+        `;
+        const values = [];
+        if (search && String(search).trim()) {
+            sql += " AND tours.title LIKE ?";
+            values.push(`%${String(search).trim()}%`);
+        }
+        if (maxPrice && Number(maxPrice) > 0) {
+            sql += " AND tours.price <= ?";
+            values.push(Number(maxPrice));
+        }
+        if (days) {
+            sql += " AND tours.days = ?";
+            values.push(days);
+        }
+        sql += " ORDER BY tours.show_home DESC, tours.feature_order_home ASC, tours.id DESC";
+
+        const [rows] = await db.query(sql, values);
+        const packages = rows.map((t) => {
+            const priceNum = Number(t.price);
+            return {
+                id: t.id,
+                title: t.title,
+                price: t.price,
+                priceLabel: Number.isFinite(priceNum) && priceNum > 0
+                    ? "₹" + priceNum.toLocaleString("en-IN")
+                    : "On Request",
+                days: t.days,
+                image: t.image1 ? "/uploads/" + t.image1 : null,
+                location: t.location_name || "Goa",
+                description: t.description || "",
+                rating: t.rating,
+                url: "/tour/" + t.id
+            };
+        });
+        res.json({ success: true, count: packages.length, packages });
+    } catch (err) {
+        console.log("api/goa:", err.message);
+        res.status(500).json({ success: false, message: "Server Error" });
     }
 });
 
